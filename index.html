@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Re:코드 — 탐닉하고 남은 것들에 대해</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Gowun Batang"', 'Georgia', 'serif'],
+              sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --text-main: #1C1917;
+      --text-muted: #6E6A63;
+      --shelf-bar: linear-gradient(180deg, #E6E0D4 0%, #CEC7B6 100%);
+      --shelf-shadow: rgba(28, 25, 23, 0.14);
+    }
+    html.dark {
+      --bg-paper: #141413;
+      --bg-card: #1D1C1A;
+      --text-main: #ECEAE4;
+      --text-muted: #A39E93;
+      --shelf-bar: linear-gradient(180deg, #2D2B27 0%, #1F1E1B 100%);
+      --shelf-shadow: rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .font-serif-body { font-family: 'Gowun Batang', Georgia, serif; }
+
+    /* Shelf & Ledge */
+    .shelf-scroll { scrollbar-width: thin; scrollbar-color: rgba(120,115,105,0.25) transparent; }
+    .shelf-scroll::-webkit-scrollbar { height: 5px; }
+    .shelf-scroll::-webkit-scrollbar-thumb { background: rgba(120,115,105,0.25); border-radius: 999px; }
+    .shelf-ledge {
+      height: 10px;
+      border-radius: 3px;
+      background: var(--shelf-bar);
+      box-shadow: 0 10px 18px -6px var(--shelf-shadow), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    html.dark .shelf-ledge {
+      box-shadow: 0 12px 22px -6px var(--shelf-shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    /* 1. Literature: Hardcover Book (134x201) */
+    .obj-book {
+      position: relative;
+      width: 134px;
+      height: 201px;
+      border-radius: 2px 5px 5px 2px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+      box-shadow: -3px 6px 14px rgba(0,0,0,0.18), 4px 0 0 #F4EFE4, 5px 0 0 #D8D1C2, 6px 1px 6px rgba(0,0,0,0.12);
+    }
+    html.dark .obj-book {
+      box-shadow: -3px 8px 18px rgba(0,0,0,0.5), 4px 0 0 #CFC8B8, 5px 0 0 #8F887A, 6px 2px 10px rgba(0,0,0,0.45);
+    }
+    .obj-book::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0; width: 12px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.28) 0%, rgba(255,255,255,0.22) 32%, rgba(0,0,0,0.12) 60%, transparent 100%);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .group:hover .obj-book {
+      transform: translateY(-8px) rotate(-1.2deg);
+      box-shadow: -6px 14px 24px rgba(0,0,0,0.24), 5px 0 0 #F4EFE4, 6px 0 0 #D8D1C2;
+    }
+
+    /* 2. Film: DVD Keep-Case (134x201) + Peeking Disc */
+    .obj-dvd-wrap { position: relative; width: 134px; height: 201px; }
+    .obj-dvd-disc {
+      position: absolute;
+      top: 32px; right: 6px;
+      width: 98px; height: 98px;
+      border-radius: 9999px;
+      background: conic-gradient(from 0deg, #d8dde6, #8fa2ba, #eef2f7, #6d7f96, #d8dde6);
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .obj-dvd-disc::after {
+      content: '';
+      width: 24px; height: 24px;
+      border-radius: 9999px;
+      background: var(--bg-paper);
+      border: 3px solid rgba(255,255,255,0.65);
+    }
+    .group:hover .obj-dvd-disc { transform: translateX(34px) rotate(40deg); }
+    .obj-dvd-case {
+      position: relative; z-index: 5;
+      width: 100%; height: 100%;
+      background: #1B2129;
+      border-radius: 4px;
+      padding: 16px 4px 4px 10px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.16);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .group:hover .obj-dvd-case { transform: translateY(-7px); }
+    .obj-dvd-header {
+      position: absolute; top: 0; left: 0; right: 0; height: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 8px 0 12px;
+      font-size: 7.5px; letter-spacing: 0.2em; font-weight: 700;
+      color: rgba(255,255,255,0.68);
+      background: linear-gradient(180deg, #27303C 0%, #171D24 100%);
+    }
+    .obj-dvd-spine {
+      position: absolute; top: 16px; bottom: 0; left: 0; width: 10px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.14), rgba(0,0,0,0.35));
+    }
+
+    /* 3. Music: CD Jewel Case (140x140) */
+    .obj-cd-wrap { position: relative; width: 140px; height: 140px; }
+    .obj-cd-disc {
+      position: absolute; top: 12px; right: 10px;
+      width: 114px; height: 114px; border-radius: 9999px;
+      background: conic-gradient(from 45deg, #f3e8f0, #b87da0, #f8f4f7, #7a3e62, #f3e8f0);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .obj-cd-disc::after {
+      content: ''; width: 26px; height: 26px; border-radius: 9999px;
+      background: var(--bg-paper); border: 3px solid rgba(255,255,255,0.7);
+    }
+    .group:hover .obj-cd-disc { transform: translateX(34px) rotate(45deg); }
+    .obj-cd-case {
+      position: relative; z-index: 5;
+      width: 100%; height: 100%;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.88);
+      padding: 3px 3px 3px 14px;
+      border: 1px solid rgba(0,0,0,0.14);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.16);
+      transition: transform 0.32s ease;
+      overflow: hidden;
+    }
+    html.dark .obj-cd-case { background: #262328; border-color: rgba(255,255,255,0.16); }
+    .group:hover .obj-cd-case { transform: translateY(-6px); }
+    .obj-cd-tray {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 13px;
+      background: repeating-linear-gradient(180deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 4px);
+      border-right: 1px solid rgba(0,0,0,0.15);
+    }
+
+    /* 4. Stage: Admission Ticket (138x201) */
+    .obj-ticket {
+      position: relative;
+      width: 138px; height: 201px;
+      border-radius: 6px;
+      background: #FFFDF8;
+      color: #241D18;
+      border: 1px solid rgba(200, 100, 40, 0.28);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+      transition: transform 0.32s ease, box-shadow 0.32s ease;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    html.dark .obj-ticket { background: #24201C; color: #ECEAE4; border-color: rgba(200,100,40,0.35); }
+    .group:hover .obj-ticket { transform: translateY(-7px) rotate(-0.8deg); box-shadow: 0 14px 24px rgba(0,0,0,0.2); }
+    .ticket-notch-l, .ticket-notch-r {
+      position: absolute; bottom: 52px; width: 14px; height: 14px; border-radius: 9999px;
+      background: var(--bg-paper); border: 1px solid rgba(200, 100, 40, 0.28); z-index: 15;
+    }
+    .ticket-notch-l { left: -8px; }
+    .ticket-notch-r { right: -8px; }
+    .ticket-barcode {
+      height: 15px;
+      background: repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 3.5px, currentColor 3.5px 4.5px, transparent 4.5px 7px);
+      opacity: 0.6;
+    }
+
+    /* 5. Sports: Sculptural Trophy (140x201) */
+    .obj-trophy {
+      position: relative;
+      width: 140px; height: 201px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding: 8px 6px 0;
+      transition: transform 0.32s ease;
+    }
+    .group:hover .obj-trophy { transform: translateY(-7px); }
+    .trophy-crest {
+      width: 110px; height: 110px;
+      border-radius: 16px 16px 46% 46%;
+      background: linear-gradient(145deg, #D9B370 0%, #B83232 52%, #5C1819 100%);
+      border: 2px solid rgba(246, 224, 176, 0.72);
+      box-shadow: 0 10px 20px rgba(184,50,50,0.28), inset 0 2px 6px rgba(255,255,255,0.35);
+      overflow: hidden; position: relative;
+    }
+    .trophy-stem {
+      width: 24px; height: 20px;
+      background: linear-gradient(90deg, #8B6E3B, #E7C98B, #8B6E3B);
+    }
+    .trophy-base {
+      width: 120px; padding: 7px 8px;
+      border-radius: 4px 4px 2px 2px;
+      background: linear-gradient(180deg, #2B2826 0%, #171514 100%);
+      border-top: 2px solid #C8A25A;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    /* 6. Article: Newspaper Bundle (148x201) */
+    .obj-news {
+      position: relative;
+      width: 148px; height: 201px;
+      background: #F2EDE2;
+      color: #1C1917;
+      border: 1px solid rgba(70, 90, 104, 0.32);
+      border-radius: 2px;
+      box-shadow:
+        2px 2px 0 #E5DEC9,
+        3px 3px 0 rgba(28,25,23,0.16),
+        5px 5px 0 #DBD3BE,
+        6px 6px 0 rgba(28,25,23,0.14),
+        0 10px 20px rgba(0,0,0,0.14);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    html.dark .obj-news {
+      background: #272521;
+      color: #ECEAE4;
+      border-color: rgba(160, 180, 195, 0.25);
+      box-shadow:
+        2px 2px 0 #1F1E1B,
+        3px 3px 0 rgba(0,0,0,0.5),
+        5px 5px 0 #191815,
+        6px 6px 0 rgba(0,0,0,0.45),
+        0 12px 24px rgba(0,0,0,0.45);
+    }
+    .obj-news::after {
+      content: '';
+      position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,0,0,0.14), transparent);
+      pointer-events: none;
+    }
+    .group:hover .obj-news {
+      transform: translateY(-7px);
+      box-shadow:
+        3px 4px 0 #E5DEC9,
+        4px 5px 0 rgba(28,25,23,0.18),
+        7px 8px 0 #DBD3BE,
+        8px 9px 0 rgba(28,25,23,0.14),
+        0 16px 28px rgba(0,0,0,0.2);
+    }
+
+    /* Image Filters */
+    .tf-none { filter: none; }
+    .tf-warm { filter: sepia(0.22) contrast(1.04) saturate(1.08); }
+    .tf-mono { filter: grayscale(1) contrast(1.08); }
+    .tf-film { filter: contrast(1.08) saturate(0.86) brightness(0.97); }
+
+    /* Spoiler Blur */
+    .spoiler-inline {
+      filter: blur(5px);
+      background: rgba(128, 128, 128, 0.16);
+      padding: 0 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: filter 0.25s ease, background 0.25s ease;
+      user-select: none;
+    }
+    .spoiler-inline.revealed {
+      filter: none;
+      background: rgba(200, 160, 80, 0.14);
+      user-select: text;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(120,115,105,0.3); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#FAF9F6]/90 dark:bg-[#141413]/90 border-b border-stone-200/80 dark:border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#home" data-action="nav" data-route="home" class="flex items-baseline gap-2 shrink-0">
+        <span class="font-serif-body text-xl sm:text-2xl font-bold tracking-tight">Re:코드</span>
+        <span class="hidden lg:inline text-[11px] text-stone-500 dark:text-stone-400 tracking-wide">탐닉하고 남은 것들에 대해</span>
+      </a>
+
+      <nav id="desktop-nav" class="hidden xl:flex items-center gap-0.5 text-[13px] font-medium text-stone-600 dark:text-stone-300"></nav>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button data-action="open-search" title="통합 검색 (Ctrl+K)" class="p-2 rounded-lg hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button data-action="toggle-dark" title="다크 모드 전환" class="p-2 rounded-lg hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition">
+          <span id="dark-icon" class="text-sm leading-none">🌙</span>
+        </button>
+        <div id="admin-header-actions" class="flex items-center gap-1.5"></div>
+        <button data-action="toggle-mobile-nav" class="xl:hidden p-2 rounded-lg hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition" aria-label="메뉴">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav" class="hidden xl:hidden border-t border-stone-200/80 dark:border-stone-800 bg-[#FAF9F6] dark:bg-[#141413] px-4 py-3">
+      <div id="mobile-nav-links" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center text-xs font-medium"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10"></main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200/80 dark:border-stone-800 mt-14 py-8 px-4 sm:px-6 text-xs text-stone-500 dark:text-stone-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="font-serif-body font-bold text-stone-800 dark:text-stone-200">© Re:코드</span>
+        <span>·</span>
+        <span>탐닉하고 남은 것들에 대해</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-200/70 dark:bg-stone-800 text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>로컬 아카이브 모드</span>
+        </span>
+        <button data-action="open-backup" class="hover:text-stone-900 dark:hover:text-stone-100 underline underline-offset-4">💾 백업/복원</button>
+        <button data-action="open-admin-login" class="hover:text-stone-900 dark:hover:text-stone-100 underline underline-offset-4">관리자</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SITE CONSTANTS & GENRE DEFINITIONS
+      // =========================================================================
+      var SITE = {
+        name: 'Re:코드',
+        subtitle: '탐닉하고 남은 것들에 대해',
+        intro: '읽고, 보고, 듣고, 가끔 향합니다. 모든 서사는 동기가 있지만, 어떤 삶은 그냥 존재하는 것으로 그치고. 그 어느 지점에 추락한 사람들을 위해 이 공간을 가꾸려합니다.',
+        adminPw: 'admin1234',
+        storageKey: 'recode_archive_v23'
+      };
+
+      var CATS = [
+        { id: 'lit', label: '문학', accent: '#2E5E4E', tint: 'from-[#2E5E4E] to-[#1A382E]', subs: ['소설', '시', '에세이', '비평'], emptyText: '아직 꽂힌 책이 없습니다.' },
+        { id: 'film', label: '영화', accent: '#1E3A5F', tint: 'from-[#1E3A5F] to-[#102138]', subs: ['장편', '단편', '다큐멘터리', '애니메이션'], emptyText: '아직 꽂힌 DVD가 없습니다.' },
+        { id: 'music', label: '음악', accent: '#9B2C66', tint: 'from-[#9B2C66] to-[#5B183B]', subs: ['앨범', '싱글', 'OST', '라이브'], emptyText: '아직 꽂힌 음반이 없습니다.' },
+        { id: 'stage', label: '공연·전시', accent: '#C86428', tint: 'from-[#C86428] to-[#7D3C15]', subs: ['연극', '뮤지컬', '전시', '콘서트'], emptyText: '아직 남겨둔 관람권이 없습니다.' },
+        { id: 'sports', label: '스포츠', accent: '#B83232', tint: 'from-[#B83232] to-[#6E1B1B]', subs: ['야구', '축구', '농구', '배구'], emptyText: '아직 세워둔 트로피가 없습니다.' },
+        { id: 'article', label: '기사', accent: '#465A68', tint: 'from-[#465A68] to-[#28353E]', subs: ['정치', '사회', '연예', '경제', '생활/문화', 'IT/과학', '세계'], emptyText: '아직 모아둔 기사가 없습니다.' }
+      ];
+
+      var ARTICLE_SECTIONS = ['정치', '사회', '연예', '경제', '생활/문화', 'IT/과학', '세계'];
+
+      function catObj(id) {
+        for (var i = 0; i < CATS.length; i++) {
+          if (CATS[i].id === id) return CATS[i];
+        }
+        return CATS[0];
+      }
+
+      function getBookPrimary(goodsId) {
+        return 'https://' + ['image', 'yes24', 'com'].join('.') + '/' + ['goods', goodsId, 'XL'].join('/');
+      }
+
+      function getBookFallbacks(goodsId, isbn) {
+        return [
+          'https://' + ['contents', 'kyobobook', 'co', 'kr'].join('.') + '/sih/fit-in/458x0/pdt/' + isbn + '.jpg',
+          'https://' + ['image', 'yes24', 'com'].join('.') + '/' + ['goods', goodsId, 'L'].join('/')
+        ];
+      }
+
+      // =========================================================================
+      // 2. EXACT 16 INITIAL ITEMS (7 LIT, 7 FILM, 2 ARTICLE — ZERO DUPLICATES)
+      // =========================================================================
+      var SEED_REVIEWS = [
+        {
+          id: 'lit-1', cat: 'lit', sub: '소설', workTitle: '두 사람의 인터내셔널', creator: '김기태', year: '2024',
+          goodsId: '126348549', isbn: '9788954697941',
+          cover: getBookPrimary('126348549'), coverFallbacks: getBookFallbacks('126348549', '9788954697941'),
+          reviewTitle: '기울어진 마음들이 건네는 다정한 침묵', date: '2026-11-18', rating: 4.5,
+          oneLiner: '세상의 가장자리에서 서로의 온도를 재는 인물들의 단단하고 서늘한 문장들.',
+          coverUrl: '', likes: 12, tags: ['한국소설', '단편집', '김기태'],
+          body: '김기태의 소설은 언제나 인물들이 처한 현실의 무게를 과장하지 않으면서도 정확히 짚어낸다. 《두 사람의 인터내셔널》 속 인물들은 거창한 구원을 꿈꾸기보다 오늘을 무사히 건너기 위한 작은 연대를 모색한다.\n\n특히 인물들이 서로에게 건네는 짧은 침묵과 시선의 교차는 어떤 긴 설명보다 깊은 울림을 남긴다. 다정함이 때로는 말보다 침묵에 가까울 수 있다는 사실을 조용히 증명하는 소설집.',
+          quotes: [
+            { text: '이해할 수 없는 사람을 이해하려고 애쓰는 일은 결국 내가 어떤 사람인지를 알아가는 과정이었다.', source: '「두 사람의 인터내셔널」 중', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'lit-2', cat: 'lit', sub: '소설', workTitle: '우리가 겨울을 지나온 방식', creator: '문미순', year: '2023',
+          goodsId: '118785110', isbn: '9791161571492',
+          cover: getBookPrimary('118785110'), coverFallbacks: getBookFallbacks('118785110', '9791161571492'),
+          reviewTitle: '혼자서는 건널 수 없는 계절의 돌봄에 대하여', date: '2026-11-12', rating: 4.5,
+          oneLiner: '차가운 계절 끝자락에서 서로의 체온으로 버텨낸 시간의 기록.',
+          coverUrl: '', likes: 9, tags: ['한국소설', '겨울', '돌봄'],
+          body: '겨울이라는 계절은 언제나 결핍을 선명하게 드러낸다. 《우리가 겨울을 지나온 방식》은 각자의 상처를 안고 살아가는 사람들이 우연히, 혹은 필연적으로 서로의 곁을 지키게 되는 과정을 담담하게 따라간다.\n\n후반부에 이르러 ||인물들이 오랫동안 감춰두었던 지난겨울의 비밀을 마주하고 비로소 서로의 손을 잡는 장면||은 억지스러운 신파 없이도 마음을 오래 붙든다.',
+          quotes: [
+            { text: '겨울을 지나온 사람들은 안다. 가장 차가운 시간을 견디게 해준 것은 거창한 위로가 아니라 곁에 남아준 온기였다는 것을.', source: '『우리가 겨울을 지나온 방식』 중', spoiler: true }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'lit-3', cat: 'lit', sub: '시', workTitle: '단지 조금 이상한', creator: '강성은', year: '2013',
+          goodsId: '9152709', isbn: '9788932024165',
+          cover: getBookPrimary('9152709'), coverFallbacks: getBookFallbacks('9152709', '9788932024165'),
+          reviewTitle: '어둠이 먼저 말을 걸어오는 방의 시학', date: '2026-11-05', rating: 4.5,
+          oneLiner: '몽환과 쓸쓸함 사이, 불 꺼진 방에서 길어 올린 서늘하고 투명한 시편들.',
+          coverUrl: '', likes: 14, tags: ['한국시', '강성은', '문학과지성사'],
+          body: '강성은의 시 세계는 현실의 문법에서 반 보쯤 비켜서 있다. 그래서 제목처럼 "단지 조금 이상한" 풍경들이 펼쳐지지만, 그 이상함이야말로 우리가 일상에서 외면해 온 내면의 진실과 닮아 있다.\n\n밤의 정적 속에서 소리 내어 읽으면 문장과 문장 사이의 여백이 유난히 깊게 느껴지는 시집.',
+          quotes: [
+            { text: '아직 이름이 없고 증상도 없는\n어떤 생각에 빠져 있을 땐 멈춰 있다가\n정신을 차리고 보면 다시 생동하는 세계와 같은\n단지 조금 이상한 병', source: '「단지 조금 이상한」 중', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'lit-4', cat: 'lit', sub: '시', workTitle: '우리가 함께 장마를 볼 수도 있겠습니다', creator: '박준', year: '2018',
+          goodsId: '67116558', isbn: '9788932034942',
+          cover: getBookPrimary('67116558'), coverFallbacks: getBookFallbacks('67116558', '9788932034942'),
+          reviewTitle: '비 오는 날이면 다시 펼쳐보게 되는 다정한 안부', date: '2026-10-28', rating: 5.0,
+          oneLiner: '사라진 것들을 향한 그리움이 장마처럼 조용히 스며드는 시집.',
+          coverUrl: '', likes: 21, tags: ['한국시', '박준', '장마', '인생시집'],
+          body: '박준의 시는 언제 읽어도 낮고 다정한 목소리로 말을 건다. 《우리가 함께 장마를 볼 수도 있겠습니다》는 떠난 사람과 남은 사람 사이의 시간을 억지로 봉합하지 않고, 비가 내리는 풍경 속에 고요히 놓아둔다.\n\n처음 읽었을 때보다 두 번째 읽었을 때 문장 사이의 침묵이 훨씬 더 크게 들렸다. 계절이 바뀔 때마다 꺼내 읽게 되는 책.',
+          quotes: [
+            { text: '이 글이 당신에게 닿을 때쯤이면\n우리가 함께 장마를 볼 수도 있겠습니다,라고', source: '「장마―태백에서 보내는 편지」 중', spoiler: false },
+            { text: '그해 우리는\n서로의 섣부름이었습니다\n같은 음식을 먹고\n함께 마주하던 졸음이었습니다', source: '「선잠」 중', spoiler: false },
+            { text: '우리가 오래전 나눈 말들은 버려지지 않고 지금도 그 숲의 깊은 곳으로 허정허정 걸어 들어가고 있을 것입니다 오늘쯤에는 그해 여름의 말들이 막 도착했을 것이고요', source: '「숲」 중', spoiler: false }
+          ],
+          rewatchLogs: [
+            { date: '2024-07-12', rating: 4.5, note: '장마철 밤에 처음 완독. 「선잠」에서 오래 머물렀다.' },
+            { date: '2026-10-28', rating: 5.0, note: '가을비 내리는 날 재독. 여백의 온도가 이전보다 훨씬 깊게 다가왔다.' }
+          ],
+          thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'lit-5', cat: 'lit', sub: '시', workTitle: '어깨에 머리를 기대던 시절', creator: '고명재', year: '2026',
+          goodsId: '191694860', isbn: '9791124065648',
+          cover: getBookPrimary('191694860'), coverFallbacks: getBookFallbacks('191694860', '9791124065648'),
+          reviewTitle: '짧은 안부 하나가 하루를 버티게 하던 여름들', date: '2026-10-19', rating: 4.5,
+          oneLiner: '다정하고 뜨거운 기억의 파편들을 정성스레 모아둔 시집.',
+          coverUrl: '', likes: 11, tags: ['한국시', '고명재', '안부'],
+          body: '고명재의 언어에는 사람을 향한 온기가 배어 있다. 거창한 철학 대신 "밥은 먹고 다니는지" 묻는 소박한 안부와 일상의 감각들이 시가 되어 빛난다.\n\n읽고 나면 오래 연락하지 못한 누군가에게 짧은 안부 문자를 보내고 싶어진다.',
+          quotes: [
+            { text: '사실 저도 어렴풋이 알고 있었어요.\n어깨에 머리를 기대면\n순한 당신이\n저를 배려해서 숨을 얕게 쉬었다는 거.', source: '「시인의 말」 중', spoiler: false },
+            { text: '내가 궁금한 것은 갓 나온 떡을 식칼로 썰 때 날에 붙은 떡의 찰기는 어느 정도인지\n그것은 인연이나 가족에 비할 만한지\n소금 세 꼬집은 얼마만큼의 바다인 건지', source: '「밥은 먹고 다니는지」 중', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'lit-6', cat: 'lit', sub: '소설', workTitle: '쇼코의 미소', creator: '최은영', year: '2016',
+          goodsId: '29288225', isbn: '9788954641630',
+          cover: getBookPrimary('29288225'), coverFallbacks: getBookFallbacks('29288225', '9788954641630'),
+          reviewTitle: '오래전 지나온 얼굴들이 문득 떠올라 아플 때', date: '2026-10-08', rating: 5.0,
+          oneLiner: '사람과 사람 사이의 좁혀지지 않는 거리, 그럼에도 남는 애틋한 잔상.',
+          coverUrl: '', likes: 24, tags: ['한국소설', '최은영', '인생책'],
+          body: '《쇼코의 미소》는 관계의 덧없음과 동시에 그 관계가 한 사람의 생에 남기는 지워지지 않는 무늬를 그린다. 표제작에서 소유와 쇼코가 주고받은 편지와 어긋난 시간들은 누구나 한 번쯤 겪었을 법한 성장의 통증을 건드린다.\n\n몇 년 만에 다시 읽으니, 그때는 이해하지 못했던 어른들의 침묵과 망설임까지 눈에 들어왔다.',
+          quotes: [
+            { text: '시간이 지나고 나면 아무것도 아닌 일이 된다는 걸 알면서도, 그 순간에는 세계가 무너지는 것만 같았다.', source: '「쇼코의 미소」 중', spoiler: false }
+          ],
+          rewatchLogs: [
+            { date: '2022-03-14', rating: 4.0, note: '표제작의 마지막 장면이 오래 잔상으로 남았다.' },
+            { date: '2026-10-08', rating: 5.0, note: '재독하며 모든 수록작의 결이 하나의 정서로 이어짐을 실감했다.' }
+          ],
+          thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'lit-7', cat: 'lit', sub: '소설', workTitle: '우리는 혈육이 아니냐', creator: '정용준', year: '2015',
+          goodsId: '20065023', isbn: '9788954636544',
+          cover: getBookPrimary('20065023'), coverFallbacks: getBookFallbacks('20065023', '9788954636544'),
+          reviewTitle: '피로 묶인 관계의 가장 서늘하고 뜨거운 단면', date: '2026-09-29', rating: 4.5,
+          oneLiner: '가족이라는 이름 아래 감춰진 균열과 애증을 집요하게 응시하는 문장들.',
+          coverUrl: '', likes: 8, tags: ['한국소설', '정용준', '가족'],
+          body: '가족은 가장 가까운 타인이기도 하다. 정용준의 《우리는 혈육이 아니냐》는 혈연이라는 당위가 개인을 어떻게 짓누르고 또 어떻게 붙잡는지를 날카로운 시선으로 파고든다.\n\n문장 하나하나에 팽팽한 긴장감이 서려 있어 단숨에 읽히지만, 책을 덮고 나면 묵직한 질문이 오래 남는다.',
+          quotes: [
+            { text: '우리는 혈육이 아니냐. 그 말은 때로 가장 단단한 구원이자 가장 벗어나기 힘든 굴레였다.', source: '「우리는 혈육이 아니냐」 중', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'film-1', cat: 'film', sub: '장편', workTitle: '헤어질 결심', creator: '박찬욱', year: '2022',
+          wikiTitle: 'Decision_to_Leave', koWikiTitle: '헤어질_결심', preferKo: false,
+          reviewTitle: '마침내, 미결로 남아 영원해진 사랑의 문법', date: '2026-11-25', rating: 5.0,
+          oneLiner: '안개와 파도 사이, 끝내 완성되지 않음으로써 완성되는 서늘한 멜로.',
+          coverUrl: '', likes: 31, tags: ['박찬욱', '멜로', '인생영화'],
+          body: '《헤어질 결심》은 대사와 시선, 편집의 리듬만으로 감정의 격랑을 만들어내는 영화다. 해준과 서래가 서로의 언어를 번역하고 오해하며 가까워지는 과정은 어떤 직설적인 고백보다 애절하다.\n\n@[trailer](A33AdB4u8s0|헤어질 결심 공식 예고편)\n\n다시 볼 때마다 1부의 산과 2부의 바다가 맺는 대칭이 더욱 정교하게 다가온다. 사랑한다는 말 대신 다른 말들을 겹쳐 쌓아 올린, 가장 우아한 미결 사건.',
+          quotes: [
+            { text: '내가 그렇게 만만합니까?', source: '송서래 (탕웨이)', spoiler: false },
+            { text: '마침내.', source: '장해준 (박해일)', spoiler: false },
+            { text: '난 해준 씨의 미결 사건이 되고 싶어서 이포에 왔나 봐요.', source: '송서래 (탕웨이)', spoiler: false }
+          ],
+          rewatchLogs: [
+            { date: '2022-07-02', rating: 4.5, note: '극장 첫 관람. 마지막 바닷가 시퀀스의 파도 소리가 잊히지 않았다.' },
+            { date: '2026-11-25', rating: 5.0, note: '재감상. 대사 한 줄, 소품 하나까지 모두 복선이자 고백이었음을 확인했다.' }
+          ],
+          thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'film-2', cat: 'film', sub: '장편', workTitle: '만약에 우리', creator: '김도영', year: '2025',
+          wikiTitle: 'Once_We_Were_Us', koWikiTitle: '만약에_우리', preferKo: true,
+          reviewTitle: '지나간 계절의 얼굴을 조용히 불러보는 시간', date: '2026-11-20', rating: 4.0,
+          oneLiner: '엇갈린 선택의 끝에서 문득 돌아보게 되는 어떤 사랑의 잔향.',
+          coverUrl: '', likes: 10, tags: ['한국영화', '멜로', '김도영'],
+          body: '누구에게나 "만약에 그때"라는 가정법으로 남는 인연이 있다. 영화는 거창한 사건 대신 두 사람이 지나온 평범한 계절과 사소한 말투의 변화에 집중한다.\n\n흑백과 컬러가 교차하는 듯한 감정의 온도 차가 오래 여운을 남기는 작품.',
+          quotes: [
+            { text: '만약에 우리가 그때 다른 선택을 했더라면, 지금쯤 어떤 얼굴을 하고 있을까.', source: '은호', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'film-3', cat: 'film', sub: '장편', workTitle: '1987', creator: '장준환', year: '2017',
+          wikiTitle: '1987:_When_the_Day_Comes', koWikiTitle: '1987_(영화)', preferKo: false,
+          reviewTitle: '한 사람의 죽음이 광장의 목소리가 되기까지', date: '2026-11-10', rating: 4.5,
+          oneLiner: '수많은 평범한 얼굴들이 릴레이처럼 이어 붙인 그해 여름의 기록.',
+          coverUrl: '', likes: 19, tags: ['한국영화', '현대사', '장준환'],
+          body: '특정 영웅 한 명에게 서사를 몰아주지 않고, 검사·기자·교도관·대학생으로 이어지는 다중 시점의 바통 터치가 압도적인 추진력을 만든다.\n\n결말을 이미 알고 있음에도 마지막 광장의 함성 앞에서 매번 가슴이 뜨거워지는 영화.',
+          quotes: [
+            { text: '책상을 탁 치니 억 하고 죽었습니다.', source: '박 처장 (김윤석)', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'film-4', cat: 'film', sub: '장편', workTitle: '기생충', creator: '봉준호', year: '2019',
+          wikiTitle: 'Parasite_(2019_film)', koWikiTitle: '기생충_(영화)', preferKo: false,
+          reviewTitle: '계단과 냄새로 설계된 가장 정교한 계급 우화', date: '2026-10-22', rating: 5.0,
+          oneLiner: '웃음에서 서늘한 비극으로 단숨에 미끄러지는 완벽한 장르의 변주.',
+          coverUrl: '', likes: 27, tags: ['봉준호', '블랙코미디', '칸황금종려상'],
+          body: '반지하에서 저택으로, 다시 폭우 속 계단을 따라 끝없이 내려가는 동선 자체가 하나의 완벽한 영화적 언어다.\n\n@[trailer](jBdRhhLO3ME|기생충 공식 예고편)\n\n영화 중반부 ||지하 벙커의 문이 열리며 문광의 남편 근세가 등장하는 순간||, 유쾌한 케이퍼 무비는 순식간에 서늘한 공포와 비극으로 전환된다.',
+          quotes: [
+            { text: '아들아, 너는 계획이 다 있구나.', source: '기택 (송강호)', spoiler: false },
+            { text: '무계획이 계획이야.', source: '기택 (송강호)', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'film-5', cat: 'film', sub: '단편', workTitle: '콩나물', creator: '윤가은', year: '2013',
+          wikiTitle: 'Sprout_(film)', koWikiTitle: '콩나물_(영화)', preferKo: true,
+          reviewTitle: '작은 아이의 첫 심부름이 품은 거대한 세계', date: '2026-10-14', rating: 4.5,
+          oneLiner: '보리의 눈높이에서 바라본 골목길의 햇살과 다정한 두려움.',
+          coverUrl: '', likes: 13, tags: ['윤가은', '단편영화', '성장'],
+          body: '할아버지 제사에 쓸 콩나물을 사러 나선 일곱 살 보리의 여정은 어른의 시선엔 짧은 골목길이지만, 아이에게는 온갖 낯선 세계를 건너는 대모험이다.\n\n윤가은 감독 특유의 섬세한 시선과 아역 배우의 자연스러운 표정이 20분 남짓한 러닝타임을 꽉 채운다.',
+          quotes: [],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'film-6', cat: 'film', sub: '장편', workTitle: '서브스턴스', creator: '코랄리 파르자', year: '2024',
+          wikiTitle: 'The_Substance', koWikiTitle: '서브스턴스', preferKo: false,
+          reviewTitle: '욕망이 스스로를 잠식할 때 터져 나오는 강렬한 비명', date: '2026-10-03', rating: 4.5,
+          oneLiner: '시각적 쾌감과 끔찍한 풍자가 극단까지 치닫는 바디 호러의 걸작.',
+          coverUrl: '', likes: 16, tags: ['바디호러', '풍자', '코랄리파르자'],
+          body: '젊음과 외모를 향한 집착을 이토록 노골적이고 감각적인 이미지로 밀어붙인 영화가 또 있을까. 강렬한 원색과 클로즈업 사운드가 관객을 끝까지 몰아붙인다.\n\n후반부 ||규칙을 어긴 엘리자베스와 수가 서로를 파괴하며 결국 하나의 기괴한 존재로 합쳐지는 클라이맥스||는 끔찍하면서도 묘한 카타르시스를 남긴다.',
+          quotes: [
+            { text: 'Remember you are one.', source: '내레이션', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'film-7', cat: 'film', sub: '장편', workTitle: '오디세이', creator: '크리스토퍼 놀란', year: '2026',
+          wikiTitle: 'The_Odyssey_(2026_film)', koWikiTitle: '오디세이_(2026년_영화)', preferKo: false,
+          reviewTitle: '귀환이라는 가장 오래된 신화를 스크린에 세우다', date: '2026-09-18', rating: 4.5,
+          oneLiner: '시간과 바다를 가로질러 끝내 집으로 돌아가려는 인간의 집념.',
+          coverUrl: '', likes: 18, tags: ['크리스토퍼놀란', '서사시', '신화'],
+          body: '크리스토퍼 놀란이 호메로스의 고전을 어떻게 현대적 스케일과 시간의 감각으로 재해석할지 기대하며 본 작품. 압도적인 바다의 질감과 묵직한 사운드 속에서 오디세우스의 귀환은 단순한 영웅담을 넘어 상실과 기억의 항해로 그려진다.\n\n거대한 스크린에서 마주할 때 비로소 완성되는 신화적 체험.',
+          quotes: [
+            { text: '집으로 돌아가는 길은 언제나 가장 먼 항해다.', source: '오디세우스', spoiler: false }
+          ],
+          rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'art-1', cat: 'article', sub: '사회',
+          workTitle: '술잔 내려놓는 2030…무알코올·저도주로 옮겨간 음주 문화',
+          creator: '장원준 기자', year: '2026',
+          reviewTitle: '술잔 내려놓는 2030…무알코올·저도주로 옮겨간 음주 문화',
+          date: '2026-12-18', rating: 4.5,
+          oneLiner: '2030 청년층을 중심으로 술의 영향력이 약해지며 무알코올·저도주로 재편되는 음주 문화.',
+          coverUrl: '', likes: 0, tags: ['사회', '2030', '음주문화', '통계'],
+          articleMeta: { section: '사회', publishedAt: '2026-12-18', reporter: '장원준 기자', media: 'Re:코드 Press', sourceUrl: '' },
+          body: '국내 성인 전반의 음주율이 하향 곡선을 그리는 가운데, 특히 2030 청년층을 중심으로 술의 영향력이 빠르게 약해지고 있다. 인간관계와 스트레스 해소의 수단으로 여겨지던 음주가 점차 선택의 영역으로 옮겨가는 추세다.\n\n질병관리청의 ‘2024 국민건강통계’에 따르면 20세 이상 남성의 월간 음주율은 최근 10년간 꾸준히 하락했다.\n\n2015년 75.2%에 달하던 수치는 2018년 70.5%로 내려왔고, 코로나19 여파가 겹친 2022년에는 67.6%로 최저점을 기록했다. 경찰청 집계에서도 음주소란 통고처분 건수가 2016년 2만 1,923건에서 2023년 6,160건으로 약 72% 급감했다.\n\n경제적 부담도 청년층이 술자리를 줄이는 배경으로 꼽힌다. 통계청과 관련 보도에 따르면 2025년 들어 외식업계 소주·맥주 가격이 상승세로 돌아섰고, 장기간 이어진 할인 경쟁이 끝나면서 체감 술값이 높아졌다. 물가 상승과 고정지출 증가가 맞물리자 부담 없는 소비를 선호하는 청년 세대는 무알코올 음료나 저도주를 찾거나, 아예 외식 자체를 줄이는 방향으로 소비 패턴을 바꾸고 있다.\n\n전문가들은 이러한 흐름을 일시적 유행이 아닌 전 세계적 세대 변화로 진단한다. 일본 인터넷 업체 빅로브(BIGLOBE)의 설문조사에서 20~24세 응답자의 80%가 “일상에서 술을 마시고 싶지 않다”고 답했다. 미국 여론조사기관 갤럽이 발표한 ‘2023년 세대별 주류 소비 현황 조사’에서도 2021~2023년 18~34세 성인의 정기 음주 비율은 62%로, 20년 전보다 약 10%포인트(p) 하락했다.\n\n음주 문화가 재편되면서 주류업계의 고민도 깊어지고 있다. 기존 주력 상품의 수요 감소를 넘어, 무알코올·저도주 라인업 확대 등 달라진 청년층의 소비 기준에 맞춘 체질 개선이 업계의 핵심 과제로 떠올랐다.',
+          quotes: [], rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        },
+        {
+          id: 'art-2', cat: 'article', sub: '연예',
+          workTitle: "장나라, 권해효와 숨겨진 악연 드러난다…일촉즉발 대치에 '긴장감 최고조' ('굿파트너2')",
+          creator: '장원준 기자', year: '2026',
+          reviewTitle: "장나라, 권해효와 숨겨진 악연 드러난다…일촉즉발 대치에 '긴장감 최고조' ('굿파트너2')",
+          date: '2026-12-18', rating: 4.5,
+          oneLiner: 'SBS 금토드라마 ‘굿파트너2’ 9회, 차은경과 권해효의 숨겨진 과거 악연과 팽팽한 대치 예고.',
+          coverUrl: '', likes: 0, tags: ['연예', '굿파트너2', '장나라', '권해효', 'SBS'],
+          articleMeta: { section: '연예', publishedAt: '2026-12-18', reporter: '장원준 기자', media: '가상 기사', sourceUrl: '' },
+          body: '[가상 기사=장원준 기자] SBS 금토드라마 ‘굿파트너2’에서 장나라와 권해효 사이에 얽힌 악연의 실체가 마침내 수면 위로 드러난다.\n\n오늘(00일) 방송되는 ‘굿파트너2’ 9회에서는 그동안 베일에 싸여 있던 차은경(장나라 분)과 [권해효 극 중 배역명](권해효 분)의 과거 인연이 본격적으로 펼쳐진다. 두 사람의 엇갈린 과거가 현재의 사건과 어떻게 맞물려 있는지 하나씩 밝혀지며 극의 몰입도를 최고조로 끌어올릴 전망이다.\n\n본방송을 앞두고 두 사람의 팽팽한 대치 구도에 시청자들의 시선이 쏠리고 있다. 평소 이성적이고 냉철한 판단력을 유지하던 차은경이 흔들리는 눈빛을 감추지 못하는 모습은, 두 사람 사이에 단순한 대립을 넘어선 깊은 갈등이 자리하고 있음을 짐작게 한다.\n\n반면 권해효는 여유로우면서도 서늘한 카리스마로 차은경을 압박하며 분위기를 단숨에 장악한다. 한 치의 물러섬도 없는 두 배우의 밀도 높은 연기 호흡이 맞부딪히며, 9회에서 터져 나올 감정선에 대한 기대감을 한층 키운다.\n\n특히 이번 회차는 후반부 전개의 결정적인 분수령이 될 것으로 보인다. 숨겨져 있던 악연이 드러나면서 차은경이 지켜온 원칙과 선택이 거센 시험대에 오르고, 주변 인물들의 관계 구도 역시 예측할 수 없는 방향으로 급변할 예정이다.\n\n두 배우가 뿜어낼 강렬한 에너지와 한순간도 눈을 뗄 수 없는 심리전이 예고된 가운데, 차은경이 과거의 악연을 딛고 어떤 반격을 꺼내 들지 관심이 집중된다.\n\n한편 SBS 금토드라마 ‘굿파트너2’ 9회는 오늘(00일) 밤 [방송 시간]에 방송된다.',
+          quotes: [], rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }
+        }
+      ];
+
+      var SEED_SERIES = [
+        {
+          id: 'ser-1',
+          title: '기울어진 마음의 기록',
+          subtitle: '끝내 다 닿지 못한 감정과 침묵의 틈새에 대하여',
+          description: '서로를 향한 마음이 조금씩 어긋나거나 끝내 말로 다 옮기지 못한 채 남는 순간들. 소설과 영화 속에서 가장 오래 잔향을 남긴 네 편의 기록을 한데 묶었습니다.',
+          accent: '#1E3A5F',
+          reviewIds: ['lit-1', 'lit-6', 'film-1', 'film-2']
+        },
+        {
+          id: 'ser-2',
+          title: '겨울과 장마 사이',
+          subtitle: '계절의 온도로 버텨낸 시간과 문장들',
+          description: '차가운 겨울의 돌봄에서 젖은 장마의 그리움, 그리고 누군가의 어깨에 머리를 기대던 시절의 체온까지. 계절의 결을 따라 읽은 문학 세 편입니다.',
+          accent: '#2E5E4E',
+          reviewIds: ['lit-2', 'lit-4', 'lit-5']
+        }
+      ];
+
+      var SEED_WATCHLIST = [
+        { id: 'w-1', cat: 'lit', sub: '소설', workTitle: '작별하지 않는다', creator: '한강', year: '2021', status: 'planned', memo: '겨울 밤에 천천히 읽는 중' },
+        { id: 'w-2', cat: 'film', sub: '장편', workTitle: '패스트 라이브즈', creator: '셀린 송', year: '2023', status: 'planned', memo: '인연에 대한 조용한 멜로' },
+        { id: 'w-3', cat: 'music', sub: '앨범', workTitle: 'TEAM BABY', creator: '검정치마', year: '2017', status: 'planned', memo: '새벽에 통째로 들어보기' }
+      ];
+
+      // =========================================================================
+      // 3. STATE, DEDUPLICATION & STORAGE
+      // =========================================================================
+      function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+      var state = {
+        reviews: clone(SEED_REVIEWS),
+        series: clone(SEED_SERIES),
+        watchlist: clone(SEED_WATCHLIST),
+        postcards: [],
+        hydratedCovers: {},
+        sessionLikes: {},
+        isAdmin: false,
+        cloudConnected: false,
+        catSub: '전체',
+        catSort: 'latest',
+        hlCat: '전체',
+        hlQuery: '',
+        queueTab: '전체',
+        todayQuoteIdx: 0,
+        allSpoilersOpen: false,
+        restoreDraft: null,
+        resetStep: 0
+      };
+
+      var cloudApi = null;
+      var cloudCleanedOnce = false;
+
+      function deduplicateReviews(list) {
+        var seedIdSet = {};
+        SEED_REVIEWS.forEach(function (s) { seedIdSet[s.id] = true; });
+        var byKey = {};
+        var order = [];
+        var obsoleteIds = [];
+
+        (list || []).forEach(function (item) {
+          if (!item || !item.workTitle) return;
+          var key = String(item.cat || '') + '::' + String(item.workTitle || '').replace(/\s+/g, '').toLowerCase() + '::' + String(item.creator || '').replace(/\s+/g, '').toLowerCase();
+          if (!byKey[key]) {
+            byKey[key] = clone(item);
+            order.push(key);
+            return;
+          }
+          var cur = byKey[key];
+          var curSeed = !!seedIdSet[cur.id];
+          var incSeed = !!seedIdSet[item.id];
+          var winner = cur;
+          var loser = item;
+          if (!curSeed && incSeed) {
+            winner = clone(item);
+            loser = cur;
+          }
+          if (!winner.coverUrl && loser.coverUrl) winner.coverUrl = loser.coverUrl;
+          winner.likes = Math.max(Number(winner.likes || 0), Number(loser.likes || 0));
+          if (loser.id && loser.id !== winner.id && !seedIdSet[loser.id]) {
+            obsoleteIds.push(loser.id);
+          }
+          byKey[key] = winner;
+        });
+
+        return {
+          items: order.map(function (k) { return byKey[k]; }),
+          obsoleteIds: obsoleteIds
+        };
+      }
+
+      function ensureSeededIntegrity() {
+        var deduped = deduplicateReviews(state.reviews);
+        state.reviews = deduped.items;
+        var seedMap = {};
+        SEED_REVIEWS.forEach(function (r) { seedMap[r.id] = r; });
+
+        state.reviews.forEach(function (r) {
+          var s = seedMap[r.id];
+          if (!s) return;
+          if (s.cat === 'lit') {
+            r.goodsId = s.goodsId;
+            r.isbn = s.isbn;
+            r.cover = s.cover;
+            r.coverFallbacks = clone(s.coverFallbacks);
+          }
+          if (s.cat === 'film') {
+            r.wikiTitle = s.wikiTitle;
+            r.koWikiTitle = s.koWikiTitle;
+            r.preferKo = !!s.preferKo;
+          }
+          if (s.cat === 'lit' || s.cat === 'film') {
+            var customQ = (r.quotes || []).filter(function (q) { return q && q.custom; });
+            r.quotes = clone(s.quotes || []).concat(customQ);
+          }
+        });
+
+        ['art-1', 'art-2'].forEach(function (artId) {
+          var exists = state.reviews.some(function (r) { return r.id === artId; });
+          if (!exists && seedMap[artId]) state.reviews.unshift(clone(seedMap[artId]));
+        });
+
+        return deduped.obsoleteIds;
+      }
+
+      function saveLocalCache() {
+        try {
+          localStorage.setItem(SITE.storageKey, JSON.stringify({
+            reviews: state.reviews,
+            series: state.series,
+            watchlist: state.watchlist,
+            postcards: state.postcards,
+            hydratedCovers: state.hydratedCovers
+          }));
+        } catch (e) {}
+      }
+
+      function loadLocalCache() {
+        try {
+          var raw = localStorage.getItem(SITE.storageKey);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.reviews) && parsed.reviews.length) state.reviews = parsed.reviews;
+            if (Array.isArray(parsed.series)) state.series = parsed.series;
+            if (Array.isArray(parsed.watchlist)) state.watchlist = parsed.watchlist;
+            if (Array.isArray(parsed.postcards)) state.postcards = parsed.postcards;
+            if (parsed.hydratedCovers && typeof parsed.hydratedCovers === 'object') state.hydratedCovers = parsed.hydratedCovers;
+          }
+        } catch (e) {}
+        ensureSeededIntegrity();
+      }
+
+      function updateSyncBadge(mode, text) {
+        var el = document.getElementById('sync-badge');
+        if (!el) return;
+        var dot = mode === 'cloud' ? 'bg-sky-500' : 'bg-emerald-500';
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + dot + '"></span><span>' + esc(text) + '</span>';
+      }
+
+      async function saveDoc(colName, item) {
+        saveLocalCache();
+        if (cloudApi) {
+          try { await cloudApi.save(colName, item); } catch (e) {}
+        }
+      }
+
+      async function removeDoc(colName, id) {
+        saveLocalCache();
+        if (cloudApi) {
+          try { await cloudApi.remove(colName, id); } catch (e) {}
+        }
+      }
+
+      async function initOptionalFirebase() {
+        try {
+          if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) return;
+          var cfg = typeof window.__firebase_config === 'string' ? JSON.parse(window.__firebase_config) : window.__firebase_config;
+          var appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'recode-default';
+
+          var appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+          var authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+          var fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+          var app = appMod.initializeApp(cfg);
+          var auth = authMod.getAuth(app);
+          var db = fsMod.getFirestore(app);
+
+          var cred;
+          if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+            cred = await authMod.signInWithCustomToken(auth, window.__initial_auth_token);
+          } else {
+            cred = await authMod.signInAnonymously(auth);
+          }
+          if (!cred || !cred.user) return;
+
+          var pubCol = function (name) { return fsMod.collection(db, 'artifacts', appId, 'public', 'data', name); };
+          var pubDoc = function (name, id) { return fsMod.doc(db, 'artifacts', appId, 'public', 'data', name, id); };
+
+          cloudApi = {
+            save: function (colName, item) {
+              var payload = clone(item);
+              payload.updatedAt = new Date().toISOString();
+              return fsMod.setDoc(pubDoc(colName, payload.id), payload);
+            },
+            remove: function (colName, id) {
+              return fsMod.deleteDoc(pubDoc(colName, id));
+            }
+          };
+
+          state.cloudConnected = true;
+          updateSyncBadge('cloud', '클라우드 실시간 동기화');
+
+          fsMod.onSnapshot(pubCol('reviews'), async function (snap) {
+            if (snap.empty) {
+              for (var i = 0; i < state.reviews.length; i++) await cloudApi.save('reviews', state.reviews[i]);
+              return;
+            }
+            var list = [];
+            snap.forEach(function (d) { list.push(Object.assign({ id: d.id }, d.data())); });
+            list.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+            state.reviews = list;
+            var obsoleteIds = ensureSeededIntegrity();
+            if (!cloudCleanedOnce && obsoleteIds.length) {
+              cloudCleanedOnce = true;
+              for (var j = 0; j < obsoleteIds.length; j++) {
+                try { await cloudApi.remove('reviews', obsoleteIds[j]); } catch (e) {}
+              }
+            }
+            saveLocalCache();
+            renderRoute();
+          }, function () {});
+
+          fsMod.onSnapshot(pubCol('series'), async function (snap) {
+            if (snap.empty) {
+              for (var i = 0; i < state.series.length; i++) await cloudApi.save('series', state.series[i]);
+              return;
+            }
+            var list = [];
+            snap.forEach(function (d) { list.push(Object.assign({ id: d.id }, d.data())); });
+            state.series = list;
+            saveLocalCache();
+            renderRoute();
+          }, function () {});
+
+          fsMod.onSnapshot(pubCol('watchlist'), async function (snap) {
+            if (snap.empty) {
+              for (var i = 0; i < state.watchlist.length; i++) await cloudApi.save('watchlist', state.watchlist[i]);
+              return;
+            }
+            var list = [];
+            snap.forEach(function (d) { list.push(Object.assign({ id: d.id }, d.data())); });
+            state.watchlist = list;
+            saveLocalCache();
+            renderRoute();
+          }, function () {});
+
+          fsMod.onSnapshot(pubCol('postcards'), function (snap) {
+            var list = [];
+            snap.forEach(function (d) { list.push(Object.assign({ id: d.id }, d.data())); });
+            list.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+            state.postcards = list;
+            saveLocalCache();
+            renderRoute();
+          }, function () {});
+        } catch (err) {
+          // Stay in localStorage mode seamlessly
+        }
+      }
+
+      // =========================================================================
+      // 4. OFFICIAL FILM POSTER HYDRATION (WIKIPEDIA REST API)
+      // =========================================================================
+      async function fetchWikiPoster(lang, title) {
+        if (!title) return '';
+        try {
+          var res = await fetch('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+          if (!res.ok) return '';
+          var data = await res.json();
+          return (data.originalimage && data.originalimage.source) || (data.thumbnail && data.thumbnail.source) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      async function hydrateFilmPosters() {
+        var changed = false;
+        for (var i = 0; i < state.reviews.length; i++) {
+          var r = state.reviews[i];
+          if (r.cat !== 'film' || r.coverUrl || state.hydratedCovers[r.id]) continue;
+          var url = '';
+          if (r.preferKo) {
+            url = await fetchWikiPoster('ko', r.koWikiTitle);
+            if (!url && r.wikiTitle) url = await fetchWikiPoster('en', r.wikiTitle);
+          } else {
+            url = await fetchWikiPoster('en', r.wikiTitle);
+            if (!url && r.koWikiTitle) url = await fetchWikiPoster('ko', r.koWikiTitle);
+          }
+          if (url) {
+            state.hydratedCovers[r.id] = url;
+            changed = true;
+            document.querySelectorAll('img[data-cover-id="' + r.id + '"]').forEach(function (img) {
+              img.src = url;
+              img.classList.remove('opacity-0');
+              img.style.display = '';
+            });
+          }
+        }
+        if (changed) saveLocalCache();
+      }
+
+      // =========================================================================
+      // 5. UTILITIES & PHYSICAL OBJECT RENDERERS
+      // =========================================================================
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        var root = document.getElementById('toast-root');
+        if (!root) return;
+        var el = document.createElement('div');
+        el.className = 'px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium shadow-lg transition-all';
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () { el.remove(); }, 250);
+        }, 2400);
+      }
+
+      function starsText(rating) {
+        var n = Number(rating || 0);
+        var full = Math.floor(n);
+        var half = n - full >= 0.5 ? 1 : 0;
+        return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(Math.max(0, 5 - full - half));
+      }
+
+      function renderCoverInner(r) {
+        var c = catObj(r.cat);
+        var customSrc = (r.coverUrl && r.coverUrl.trim()) || '';
+        var primarySrc = customSrc || r.cover || state.hydratedCovers[r.id] || '';
+        var fallbacks = customSrc ? [] : (Array.isArray(r.coverFallbacks) ? r.coverFallbacks.slice() : []);
+        if (!customSrc && state.hydratedCovers[r.id] && state.hydratedCovers[r.id] !== primarySrc) {
+          fallbacks.push(state.hydratedCovers[r.id]);
+        }
+        var filterCls = 'tf-' + ((r.thumbStyle && r.thumbStyle.filter) || 'none');
+        var frame = (r.thumbStyle && r.thumbStyle.frame) || 'none';
+        var frameOverlay = frame === 'border'
+          ? '<div class="absolute inset-2 border border-white/60 pointer-events-none z-10"></div>'
+          : (frame === 'polaroid' ? '<div class="absolute inset-x-0 bottom-0 h-5 bg-white/90 dark:bg-stone-900/90 pointer-events-none z-10"></div>' : '');
+
+        return '' +
+          '<div class="relative w-full h-full bg-gradient-to-br ' + c.tint + ' text-white flex flex-col justify-between p-3 select-none overflow-hidden">' +
+            '<div class="flex items-center justify-between text-[8px] tracking-[0.16em] uppercase opacity-75">' +
+              '<span>' + esc(r.sub || c.label) + '</span>' +
+              '<span>' + esc(r.year || '') + '</span>' +
+            '</div>' +
+            '<div class="my-auto py-1">' +
+              '<p class="font-serif-body text-[13px] font-bold leading-snug line-clamp-3">' + esc(r.workTitle) + '</p>' +
+              '<p class="text-[9.5px] opacity-80 mt-1.5 truncate">' + esc(r.creator) + '</p>' +
+            '</div>' +
+            '<div class="border-t border-white/20 pt-1.5 flex items-center justify-between text-[8px] opacity-70">' +
+              '<span>Re:코드</span>' +
+              '<span>★' + Number(r.rating || 0).toFixed(1) + '</span>' +
+            '</div>' +
+            (primarySrc
+              ? '<img data-cover-id="' + esc(r.id) + '" data-fallbacks="' + esc(JSON.stringify(fallbacks)) + '" src="' + esc(primarySrc) + '" alt="' + esc(r.workTitle) + '" referrerpolicy="no-referrer" class="cover-img absolute inset-0 w-full h-full object-cover ' + filterCls + ' z-[5]" />'
+              : '<img data-cover-id="' + esc(r.id) + '" data-fallbacks="[]" alt="' + esc(r.workTitle) + '" referrerpolicy="no-referrer" class="cover-img absolute inset-0 w-full h-full object-cover ' + filterCls + ' opacity-0 z-[5]" />') +
+            frameOverlay +
+          '</div>';
+      }
+
+      function bindCoverImages() {
+        document.querySelectorAll('img.cover-img').forEach(function (img) {
+          if (img.dataset.bound) return;
+          img.dataset.bound = '1';
+          var tryNext = function () {
+            var list = [];
+            try { list = JSON.parse(img.dataset.fallbacks || '[]'); } catch (e) { list = []; }
+            if (list.length > 0) {
+              var next = list.shift();
+              img.dataset.fallbacks = JSON.stringify(list);
+              img.src = next;
+            } else {
+              img.style.display = 'none';
+            }
+          };
+          img.addEventListener('error', tryNext);
+          img.addEventListener('load', function () {
+            if (img.naturalWidth < 40 || img.naturalHeight < 40) tryNext();
+            else img.classList.remove('opacity-0');
+          });
+          if (img.complete && img.getAttribute('src')) {
+            if (img.naturalWidth < 40 || img.naturalHeight < 40) tryNext();
+          }
+        });
+      }
+
+      function renderObjectCard(r, isDetail) {
+        var c = catObj(r.cat);
+        var visual = '';
+
+        if (r.cat === 'lit') {
+          visual = '<div class="obj-book overflow-hidden">' + renderCoverInner(r) + '</div>';
+        } else if (r.cat === 'film') {
+          visual = '<div class="obj-dvd-wrap">' +
+            '<div class="obj-dvd-disc"></div>' +
+            '<div class="obj-dvd-case">' +
+              '<div class="obj-dvd-header"><span>DVD</span><span>VIDEO</span></div>' +
+              '<div class="obj-dvd-spine"></div>' +
+              '<div class="w-full h-full rounded-[2px] overflow-hidden">' + renderCoverInner(r) + '</div>' +
+            '</div>' +
+          '</div>';
+        } else if (r.cat === 'music') {
+          visual = '<div class="obj-cd-wrap">' +
+            '<div class="obj-cd-disc"></div>' +
+            '<div class="obj-cd-case">' +
+              '<div class="obj-cd-tray"></div>' +
+              '<div class="w-full h-full rounded-[2px] overflow-hidden">' + renderCoverInner(r) + '</div>' +
+            '</div>' +
+          '</div>';
+        } else if (r.cat === 'stage') {
+          visual = '<div class="obj-ticket">' +
+            '<div class="ticket-notch-l"></div>' +
+            '<div class="ticket-notch-r"></div>' +
+            '<div class="h-[136px] w-full overflow-hidden">' + renderCoverInner(r) + '</div>' +
+            '<div class="flex-1 border-t border-dashed border-stone-400/50 px-2.5 py-2 flex flex-col justify-between">' +
+              '<div class="flex items-center justify-between text-[8px] tracking-widest uppercase text-stone-500 dark:text-stone-400">' +
+                '<span>ADMIT ONE</span><span>' + esc(r.date || r.year || '') + '</span>' +
+              '</div>' +
+              '<div class="ticket-barcode"></div>' +
+            '</div>' +
+          '</div>';
+        } else if (r.cat === 'sports') {
+          var sm = r.sportsMeta || {};
+          var badge = sm.result === '승' ? 'WIN' : (sm.result === '무' ? 'DRAW' : (sm.result === '패' ? 'LOSS' : (r.sub || 'MATCH')));
+          var plate = sm.stadium ? sm.stadium.slice(0, 10) : (r.year || 'TROPHY');
+          visual = '<div class="obj-trophy">' +
+            '<div class="trophy-crest">' +
+              (r.coverUrl
+                ? '<img src="' + esc(r.coverUrl) + '" alt="' + esc(r.workTitle) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover" />'
+                : '<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center text-amber-50"><span class="text-[8px] tracking-[0.2em] uppercase opacity-80">' + esc(badge) + '</span><p class="font-serif-body text-[11px] font-bold leading-tight mt-1 line-clamp-2">' + esc(r.workTitle) + '</p></div>') +
+            '</div>' +
+            '<div class="trophy-stem"></div>' +
+            '<div class="trophy-base"><p class="text-[8px] tracking-[0.14em] text-amber-200/90 uppercase truncate">' + esc(plate) + '</p></div>' +
+          '</div>';
+        } else if (r.cat === 'article') {
+          var am = r.articleMeta || {};
+          var sec = am.section || r.sub || '사회';
+          var pub = am.publishedAt || r.date || '';
+          var rep = am.reporter || r.creator || '';
+          var snippet = (r.body || '').replace(/\s+/g, ' ').slice(0, 90);
+          visual = '<div class="obj-news p-2.5">' +
+            '<div class="border-b-2 border-stone-800 dark:border-stone-300 pb-1 flex items-center justify-between text-[6.5px] font-bold tracking-[0.12em] uppercase">' +
+              '<span>THE ARCHIVE PRESS</span>' +
+              '<span class="px-1.5 py-0.5 rounded-sm text-white" style="background:' + c.accent + '">' + esc(sec) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center justify-between text-[7.5px] text-stone-500 dark:text-stone-400 py-1 border-b border-stone-300 dark:border-stone-700">' +
+              '<span>' + esc(pub) + '</span>' +
+              '<span class="truncate max-w-[58%]">' + esc(rep) + '</span>' +
+            '</div>' +
+            '<h4 class="font-serif-body text-[11px] font-bold leading-snug mt-1.5 line-clamp-3">' + esc(r.workTitle) + '</h4>' +
+            (r.coverUrl
+              ? '<div class="mt-1.5 h-16 w-full overflow-hidden rounded-[1px] border border-stone-300 dark:border-stone-700"><img src="' + esc(r.coverUrl) + '" alt="' + esc(r.workTitle) + '" referrerpolicy="no-referrer" class="w-full h-full object-cover" /></div>'
+              : '<div class="mt-2 grid grid-cols-2 gap-1.5 text-[7.5px] leading-relaxed text-stone-600 dark:text-stone-400 flex-1 overflow-hidden">' +
+                  '<p class="line-clamp-5 border-r border-stone-300/70 dark:border-stone-700 pr-1">' + esc(snippet) + '</p>' +
+                  '<div class="space-y-1 pt-0.5 opacity-60"><div class="h-1 bg-current rounded-full w-full"></div><div class="h-1 bg-current rounded-full w-5/6"></div><div class="h-1 bg-current rounded-full w-full"></div><div class="h-1 bg-current rounded-full w-4/5"></div><div class="h-1 bg-current rounded-full w-2/3"></div></div>' +
+                '</div>') +
+          '</div>';
+        }
+
+        var wClass = r.cat === 'article' ? 'w-[148px]' : (r.cat === 'music' || r.cat === 'sports' ? 'w-[140px]' : (r.cat === 'stage' ? 'w-[138px]' : 'w-[134px]'));
+        if (isDetail) {
+          return '<div class="inline-block ' + wClass + '">' + visual + '</div>';
+        }
+        return '' +
+          '<article class="group cursor-pointer shrink-0 flex flex-col ' + wClass + '" data-action="open-review" data-id="' + esc(r.id) + '">' +
+            visual +
+            '<div class="mt-2.5 px-0.5">' +
+              '<h3 class="font-serif-body text-[13px] font-bold leading-snug line-clamp-1 group-hover:underline underline-offset-4">' + esc(r.workTitle) + '</h3>' +
+              '<div class="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">' +
+                '<span class="truncate pr-2">' + esc(r.creator) + '</span>' +
+                '<span class="shrink-0 text-[10px] font-medium" style="color:' + c.accent + '">★' + Number(r.rating || 0).toFixed(1) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+      }
+
+      function renderEmptyShelfObject(cat) {
+        var shape = '';
+        if (cat.id === 'music') {
+          shape = '<div class="w-24 h-24 rounded border-2 border-dashed border-stone-300 dark:border-stone-700 flex items-center justify-center"><div class="w-12 h-12 rounded-full border-2 border-dashed border-stone-300 dark:border-stone-700 flex items-center justify-center"><div class="w-3 h-3 rounded-full border border-stone-300 dark:border-stone-700"></div></div></div>';
+        } else if (cat.id === 'stage') {
+          shape = '<div class="w-20 h-28 rounded border-2 border-dashed border-stone-300 dark:border-stone-700 flex flex-col justify-between p-2"><div class="h-1.5 w-8 bg-stone-200 dark:bg-stone-800 rounded"></div><div class="border-t border-dashed border-stone-300 dark:border-stone-700 pt-1.5 text-[8px] text-stone-400 text-center">ADMIT</div></div>';
+        } else if (cat.id === 'sports') {
+          shape = '<div class="w-20 h-28 flex flex-col items-center justify-end gap-1"><div class="w-14 h-14 rounded-b-2xl rounded-t-md border-2 border-dashed border-stone-300 dark:border-stone-700"></div><div class="w-16 h-5 rounded-sm border-2 border-dashed border-stone-300 dark:border-stone-700"></div></div>';
+        } else {
+          shape = '<div class="w-20 h-28 rounded border-2 border-dashed border-stone-300 dark:border-stone-700"></div>';
+        }
+        return '' +
+          '<div class="flex flex-col sm:flex-row items-center gap-4 py-4 px-2 text-stone-400 dark:text-stone-500">' +
+            shape +
+            '<div class="text-center sm:text-left">' +
+              '<p class="font-serif-body text-sm text-stone-500 dark:text-stone-400">' + esc(cat.emptyText) + '</p>' +
+              (state.isAdmin ? '<button data-action="open-editor" data-cat="' + cat.id + '" class="mt-2 text-xs font-medium underline underline-offset-4 hover:text-stone-800 dark:hover:text-stone-200">+ 첫 ' + esc(cat.label) + ' 기록 남기기</button>' : '') +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderBodyContent(body) {
+        var paras = String(body || '').split(/\n{2,}/);
+        return paras.map(function (raw) {
+          var trimmed = raw.trim();
+          if (!trimmed) return '';
+
+          var ytNew = trimmed.match(/^@\[(?:trailer|youtube)\]\(([^)|]+)(?:\|([^)]+))?\)$/);
+          var ytOld = trimmed.match(/^@?\[(?:trailer|youtube):([A-Za-z0-9_-]{6,20})\]$/);
+          if (ytNew || ytOld) {
+            var vid = ytNew ? ytNew[1].trim() : ytOld[1].trim();
+            var cap = ytNew && ytNew[2] ? ytNew[2].trim() : '';
+            return '<figure class="my-6">' +
+              '<div class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-black aspect-video shadow-sm">' +
+                '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(vid) + '" title="' + esc(cap || '영상') + '" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+              '</div>' +
+              (cap ? '<figcaption class="text-center text-xs text-stone-400 mt-2">' + esc(cap) + '</figcaption>' : '') +
+            '</figure>';
+          }
+
+          var spMatch = trimmed.match(/^@\[spotify\]\((https:\/\/open\.spotify\.com\/embed\/[^)]+)\)$/) || trimmed.match(/^@?\[spotify:(https:\/\/open\.spotify\.com\/embed\/[^\]]+)\]$/);
+          if (spMatch) {
+            return '<div class="my-6 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800">' +
+              '<iframe src="' + esc(spMatch[1]) + '" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>' +
+            '</div>';
+          }
+
+          var safe = esc(trimmed).replace(/\n/g, '<br/>');
+          safe = safe.replace(/\|\|(.+?)\|\|/g, function (_, inner) {
+            var rev = state.allSpoilersOpen ? ' revealed' : '';
+            return '<span data-action="toggle-spoiler" title="클릭하여 스포일러 보기" class="spoiler-inline' + rev + '">' + inner + '</span>';
+          });
+          return '<p class="font-serif-body text-[16px] leading-[1.95] text-stone-800 dark:text-stone-200 mb-5">' + safe + '</p>';
+        }).join('');
+      }
+
+      function renderRewatchChart(logs, accent) {
+        if (!logs || logs.length < 2) return '';
+        var w = 360, h = 110, pad = 24;
+        var pts = logs.map(function (l, i) {
+          var x = pad + (i / (logs.length - 1)) * (w - pad * 2);
+          var y = h - pad - ((Number(l.rating || 0) / 5) * (h - pad * 2));
+          return { x: x, y: y, l: l };
+        });
+        var poly = pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+        return '<div class="mb-4 p-3 rounded-xl bg-stone-100/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 overflow-x-auto">' +
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full max-w-md h-28 mx-auto">' +
+            '<line x1="' + pad + '" y1="' + (h - pad) + '" x2="' + (w - pad) + '" y2="' + (h - pad) + '" stroke="currentColor" stroke-opacity="0.15" />' +
+            '<polyline fill="none" stroke="' + esc(accent) + '" stroke-width="2.2" points="' + poly + '" />' +
+            pts.map(function (p) {
+              return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + esc(accent) + '" />' +
+                '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" text-anchor="middle" font-size="9" fill="currentColor">★' + Number(p.l.rating).toFixed(1) + '</text>' +
+                '<text x="' + p.x.toFixed(1) + '" y="' + (h - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.65">' + esc(p.l.date) + '</text>';
+            }).join('') +
+          '</svg>' +
+        '</div>';
+      }
+
+      // =========================================================================
+      // 6. PAGE VIEWS
+      // =========================================================================
+      function getAllQuotes() {
+        var list = [];
+        state.reviews.forEach(function (r) {
+          (r.quotes || []).forEach(function (q, idx) {
+            list.push({ reviewId: r.id, cat: r.cat, workTitle: r.workTitle, creator: r.creator, text: q.text, source: q.source || '', spoiler: !!q.spoiler, idx: idx });
+          });
+        });
+        return list;
+      }
+
+      function viewHome() {
+        var quotes = getAllQuotes();
+        var q = quotes.length ? quotes[state.todayQuoteIdx % quotes.length] : null;
+
+        var shelvesHtml = CATS.map(function (cat) {
+          var items = state.reviews.filter(function (r) { return r.cat === cat.id; });
+          return '' +
+            '<section class="mb-12">' +
+              '<div class="flex items-end justify-between mb-2">' +
+                '<div class="flex items-center gap-2.5">' +
+                  '<span class="w-2.5 h-2.5 rounded-full" style="background:' + cat.accent + '"></span>' +
+                  '<h2 class="font-serif-body text-lg sm:text-xl font-bold tracking-tight">' + esc(cat.label) + '</h2>' +
+                  '<span class="text-xs text-stone-400 dark:text-stone-500 font-medium">' + items.length + '</span>' +
+                '</div>' +
+                '<a href="#cat/' + cat.id + '" data-action="nav" data-route="cat/' + cat.id + '" class="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition">전체 보기 →</a>' +
+              '</div>' +
+              '<div>' +
+                (items.length
+                  ? '<div class="shelf-scroll flex gap-6 overflow-x-auto pb-5 pt-4 px-2 items-end">' + items.map(function (r) { return renderObjectCard(r, false); }).join('') + '</div>'
+                  : renderEmptyShelfObject(cat)) +
+                '<div class="shelf-ledge"></div>' +
+              '</div>' +
+            '</section>';
+        }).join('');
+
+        return '' +
+          '<section class="pb-10 mb-10 border-b border-stone-200/80 dark:border-stone-800">' +
+            '<p class="text-[11px] uppercase tracking-[0.22em] text-stone-400 mb-2">PERSONAL CULTURAL ARCHIVE</p>' +
+            '<h1 class="font-serif-body text-3xl sm:text-4xl font-bold tracking-tight mb-3">' + esc(SITE.name) + '</h1>' +
+            '<p class="font-serif-body text-sm sm:text-[15.5px] leading-relaxed text-stone-600 dark:text-stone-300 max-w-2xl">' + esc(SITE.intro) + '</p>' +
+          '</section>' +
+          shelvesHtml +
+          '<section class="mt-14 mb-12">' +
+            '<div class="flex items-end justify-between mb-4">' +
+              '<div><p class="text-[11px] uppercase tracking-[0.18em] text-stone-400">CURATED SERIES</p><h2 class="font-serif-body text-xl font-bold mt-0.5">기획 시리즈</h2></div>' +
+              '<a href="#series" data-action="nav" data-route="series" class="text-xs text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">시리즈 전체 →</a>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+              state.series.map(function (s) {
+                return '<div data-action="nav" data-route="series" class="cursor-pointer p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800 hover:shadow-md transition flex flex-col justify-between">' +
+                  '<div>' +
+                    '<span class="inline-block text-[10px] font-semibold tracking-widest uppercase px-2 py-0.5 rounded-full text-white mb-2.5" style="background:' + esc(s.accent || '#2E5E4E') + '">SERIES · ' + (s.reviewIds || []).length + '편</span>' +
+                    '<h3 class="font-serif-body text-lg font-bold">' + esc(s.title) + '</h3>' +
+                    '<p class="text-xs text-stone-500 dark:text-stone-400 mt-1">' + esc(s.subtitle) + '</p>' +
+                  '</div>' +
+                  '<p class="font-serif-body text-[13px] text-stone-600 dark:text-stone-300 mt-3 line-clamp-2">' + esc(s.description) + '</p>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</section>' +
+          (q ? '<section class="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800">' +
+            '<div class="flex items-center justify-between mb-4">' +
+              '<span class="text-[11px] uppercase tracking-[0.2em] text-stone-400">오늘의 밑줄</span>' +
+              '<button data-action="next-quote" class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition">다른 문장 ↻</button>' +
+            '</div>' +
+            '<blockquote class="font-serif-body text-lg sm:text-xl leading-relaxed whitespace-pre-line text-stone-800 dark:text-stone-100">' +
+              (q.spoiler ? '<span data-action="toggle-spoiler" class="spoiler-inline">' + esc(q.text) + '</span>' : esc(q.text)) +
+            '</blockquote>' +
+            '<div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">' +
+              '<span>《' + esc(q.workTitle) + '》 · ' + esc(q.creator) + (q.source ? ' (' + esc(q.source) + ')' : '') + '</span>' +
+              '<button data-action="open-review" data-id="' + esc(q.reviewId) + '" class="font-medium text-stone-800 dark:text-stone-200 underline underline-offset-4">기록 읽기 →</button>' +
+            '</div>' +
+          '</section>' : '');
+      }
+
+      function viewCategory(catId) {
+        var cat = catObj(catId);
+        var items = state.reviews.filter(function (r) { return r.cat === cat.id; });
+        if (state.catSub !== '전체') {
+          items = items.filter(function (r) { return (r.articleMeta && r.articleMeta.section ? r.articleMeta.section : r.sub) === state.catSub; });
+        }
+        if (state.catSort === 'rating') items.sort(function (a, b) { return Number(b.rating || 0) - Number(a.rating || 0); });
+        else items.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+
+        var subList = ['전체'].concat(cat.subs);
+        var sportsDash = '';
+
+        if (cat.id === 'sports') {
+          var allSports = state.reviews.filter(function (r) { return r.cat === 'sports'; });
+          var wins = allSports.filter(function (r) { return r.sportsMeta && r.sportsMeta.result === '승'; }).length;
+          var draws = allSports.filter(function (r) { return r.sportsMeta && r.sportsMeta.result === '무'; }).length;
+          var losses = allSports.filter(function (r) { return r.sportsMeta && r.sportsMeta.result === '패'; }).length;
+          var decided = wins + draws + losses;
+          var winRate = decided ? Math.round((wins / decided) * 100) : 0;
+          var stadiums = {};
+          allSports.forEach(function (r) {
+            var st = r.sportsMeta && r.sportsMeta.stadium;
+            if (st) stadiums[st] = (stadiums[st] || 0) + 1;
+          });
+          var stadiumEntries = Object.entries(stadiums).sort(function (a, b) { return b[1] - a[1]; });
+
+          sportsDash = '<div class="mb-8 p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800">' +
+            '<div class="flex items-center justify-between mb-4"><h3 class="font-serif-body text-base font-bold">직관 승률 & 구장 대시보드</h3><span class="text-xs text-stone-400">총 ' + allSports.length + '경기</span></div>' +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mb-4">' +
+              '<div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900/70"><p class="text-[11px] text-stone-400">총 직관</p><p class="text-xl font-bold mt-0.5">' + allSports.length + '</p></div>' +
+              '<div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900/70"><p class="text-[11px] text-stone-400">응원팀 승률</p><p class="text-xl font-bold mt-0.5" style="color:' + cat.accent + '">' + winRate + '%</p></div>' +
+              '<div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900/70"><p class="text-[11px] text-stone-400">승 / 무 / 패</p><p class="text-sm font-bold mt-1.5">' + wins + '승 ' + draws + '무 ' + losses + '패</p></div>' +
+              '<div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900/70"><p class="text-[11px] text-stone-400">방문 구장</p><p class="text-xl font-bold mt-0.5">' + stadiumEntries.length + '곳</p></div>' +
+            '</div>' +
+            (decided ? '<div class="h-2.5 w-full rounded-full overflow-hidden flex bg-stone-200 dark:bg-stone-800"><div style="width:' + (wins / decided * 100) + '%;background:#B83232"></div><div style="width:' + (draws / decided * 100) + '%;background:#A8A29E"></div><div style="width:' + (losses / decided * 100) + '%;background:#3F3F46"></div></div>' : '') +
+            (stadiumEntries.length ? '<div class="mt-3 flex flex-wrap gap-1.5">' + stadiumEntries.map(function (e) { return '<span class="text-[11px] px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800">' + esc(e[0]) + ' (' + e[1] + ')</span>'; }).join('') + '</div>' : '') +
+          '</div>';
+        }
+
+        return '' +
+          '<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-6 border-b border-stone-200/80 dark:border-stone-800">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="w-3 h-3 rounded-full" style="background:' + cat.accent + '"></span>' +
+              '<h1 class="font-serif-body text-2xl sm:text-3xl font-bold">' + esc(cat.label) + '</h1>' +
+              '<span class="text-sm text-stone-400">' + items.length + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<select data-action="cat-sort" class="text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-[#1D1C1A] border border-stone-200 dark:border-stone-700">' +
+                '<option value="latest"' + (state.catSort === 'latest' ? ' selected' : '') + '>최신순</option>' +
+                '<option value="rating"' + (state.catSort === 'rating' ? ' selected' : '') + '>별점순</option>' +
+              '</select>' +
+              (state.isAdmin ? '<button data-action="open-editor" data-cat="' + cat.id + '" class="text-xs px-3 py-1.5 rounded-lg text-white font-medium" style="background:' + cat.accent + '">+ 새 ' + esc(cat.label) + '</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1.5 mb-7">' +
+            subList.map(function (s) {
+              var active = state.catSub === s;
+              return '<button data-action="cat-sub" data-sub="' + esc(s) + '" class="px-3 py-1.5 rounded-full text-xs font-medium transition ' + (active ? 'text-white' : 'bg-stone-200/60 dark:bg-stone-800 text-stone-600 dark:text-stone-300') + '" style="' + (active ? 'background:' + cat.accent : '') + '">' + esc(s) + '</button>';
+            }).join('') +
+          '</div>' +
+          sportsDash +
+          (items.length
+            ? '<div class="flex flex-wrap gap-7 items-end">' + items.map(function (r) { return renderObjectCard(r, false); }).join('') + '</div>'
+            : '<div class="py-12 flex justify-center">' + renderEmptyShelfObject(cat) + '</div>');
+      }
+
+      function viewReview(id) {
+        var r = state.reviews.find(function (x) { return x.id === id; });
+        if (!r) {
+          return '<div class="py-20 text-center"><p class="font-serif-body text-lg">기록을 찾을 수 없습니다.</p><button data-action="nav" data-route="home" class="mt-4 text-xs underline">홈으로 돌아가기</button></div>';
+        }
+        var cat = catObj(r.cat);
+        var liked = !!state.sessionLikes[r.id];
+        var hasSpoiler = /\|\|.+?\|\|/.test(r.body || '');
+        var related = state.reviews
+          .filter(function (x) { return x.id !== r.id; })
+          .sort(function (a, b) {
+            var sa = (a.cat === r.cat ? 2 : 0) + ((a.tags || []).some(function (t) { return (r.tags || []).indexOf(t) >= 0; }) ? 1 : 0);
+            var sb = (b.cat === r.cat ? 2 : 0) + ((b.tags || []).some(function (t) { return (r.tags || []).indexOf(t) >= 0; }) ? 1 : 0);
+            return sb - sa;
+          })
+          .slice(0, 3);
+        var cards = state.postcards.filter(function (p) { return p.reviewId === r.id && (p.approved || state.isAdmin); });
+        var am = r.articleMeta || {};
+        var sm = r.sportsMeta || {};
+
+        return '' +
+          '<div class="mb-6 flex items-center justify-between">' +
+            '<a href="#cat/' + r.cat + '" data-action="nav" data-route="cat/' + r.cat + '" class="text-xs text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">← ' + esc(cat.label) + ' 서가로</a>' +
+            (state.isAdmin ? '<div class="flex items-center gap-1.5">' +
+              '<button data-action="open-thumb" data-id="' + esc(r.id) + '" class="text-xs px-2.5 py-1 rounded-lg bg-stone-200/70 dark:bg-stone-800">🎨 썸네일 꾸미기</button>' +
+              '<button data-action="open-editor" data-id="' + esc(r.id) + '" class="text-xs px-2.5 py-1 rounded-lg bg-stone-200/70 dark:bg-stone-800">수정</button>' +
+              '<button data-action="delete-review" data-id="' + esc(r.id) + '" class="text-xs px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">삭제</button>' +
+            '</div>' : '') +
+          '</div>' +
+          '<article class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-stone-200/80 dark:border-stone-800">' +
+            '<div class="md:col-span-4 flex justify-center md:justify-start">' + renderObjectCard(r, true) + '</div>' +
+            '<div class="md:col-span-8 flex flex-col justify-between">' +
+              '<div>' +
+                '<div class="flex flex-wrap items-center gap-2 text-xs mb-3">' +
+                  '<span class="px-2.5 py-0.5 rounded-full text-white font-medium" style="background:' + cat.accent + '">' + esc(cat.label) + '</span>' +
+                  '<span class="px-2 py-0.5 rounded-full bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-300">' + esc(am.section || r.sub || '') + '</span>' +
+                  '<span class="text-stone-400">' + esc(am.publishedAt || r.date || r.year || '') + '</span>' +
+                '</div>' +
+                '<h1 class="font-serif-body text-2xl sm:text-3xl font-bold leading-snug">' + esc(r.reviewTitle || r.workTitle) + '</h1>' +
+                '<p class="text-sm text-stone-500 dark:text-stone-400 mt-2">' +
+                  (r.cat === 'article'
+                    ? '작성: ' + esc(am.reporter || r.creator) + ' · 발행: ' + esc(am.publishedAt || r.date) + (am.media ? ' · ' + esc(am.media) : '')
+                    : '《' + esc(r.workTitle) + '》 · ' + esc(r.creator) + ' (' + esc(r.year || '') + ')') +
+                '</p>' +
+                (r.cat === 'article' && am.sourceUrl ? '<p class="mt-2"><a href="' + esc(am.sourceUrl) + '" target="_blank" rel="noopener" class="text-xs underline text-sky-700 dark:text-sky-400">원문 기사 링크 ↗</a></p>' : '') +
+                (r.cat === 'sports' && (sm.stadium || sm.matchup) ? '<div class="mt-3 p-3 rounded-xl bg-stone-100 dark:bg-stone-900 text-xs flex flex-wrap gap-3">' + (sm.stadium ? '<span>🏟️ ' + esc(sm.stadium) + '</span>' : '') + (sm.matchup ? '<span>⚔️ ' + esc(sm.matchup) + '</span>' : '') + (sm.result ? '<span class="font-bold" style="color:' + cat.accent + '">결과: ' + esc(sm.result) + '</span>' : '') + '</div>' : '') +
+                (r.oneLiner ? '<p class="font-serif-body text-[15px] text-stone-700 dark:text-stone-300 mt-4 pl-3 border-l-2" style="border-color:' + cat.accent + '">' + esc(r.oneLiner) + '</p>' : '') +
+              '</div>' +
+              '<div class="mt-6 pt-4 border-t border-stone-200/70 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">' +
+                '<div class="flex items-center gap-2"><span class="text-base tracking-widest" style="color:' + cat.accent + '">' + starsText(r.rating) + '</span><span class="text-sm font-bold">' + Number(r.rating || 0).toFixed(1) + '</span></div>' +
+                '<div class="flex items-center gap-2">' +
+                  (hasSpoiler ? '<button data-action="toggle-all-spoilers" class="text-xs px-3 py-1.5 rounded-lg bg-stone-200/70 dark:bg-stone-800">' + (state.allSpoilersOpen ? '스포일러 가리기' : '스포일러 모두 보기') + '</button>' : '') +
+                  '<button data-action="like-review" data-id="' + esc(r.id) + '" class="text-xs px-3 py-1.5 rounded-lg border transition ' + (liked ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 text-rose-600' : 'border-stone-300 dark:border-stone-700') + '">' + (liked ? '♥' : '♡') + ' 공감 ' + Number(r.likes || 0) + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</article>' +
+          '<section class="max-w-3xl mx-auto py-9 border-b border-stone-200/80 dark:border-stone-800">' +
+            renderBodyContent(r.body) +
+            ((r.tags || []).length ? '<div class="mt-8 flex flex-wrap gap-1.5">' + r.tags.map(function (t) { return '<span class="text-xs px-2.5 py-1 rounded-full bg-stone-200/60 dark:bg-stone-800 text-stone-600 dark:text-stone-300">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+          '</section>' +
+          '<section class="max-w-3xl mx-auto py-8 border-b border-stone-200/80 dark:border-stone-800">' +
+            '<div class="flex items-center justify-between mb-4"><h2 class="font-serif-body text-lg font-bold">남겨둔 밑줄 (' + (r.quotes || []).length + ')</h2>' + (state.isAdmin ? '<button data-action="add-quote-inline" data-id="' + esc(r.id) + '" class="text-xs px-2.5 py-1 rounded-lg bg-stone-200/70 dark:bg-stone-800">+ 문장 추가</button>' : '') + '</div>' +
+            ((r.quotes || []).length
+              ? '<div class="space-y-3">' + r.quotes.map(function (q) {
+                  return '<div class="p-4 rounded-xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800">' +
+                    '<p class="font-serif-body text-[15px] leading-relaxed whitespace-pre-line">' + (q.spoiler ? '<span data-action="toggle-spoiler" class="spoiler-inline">' + esc(q.text) + '</span>' : esc(q.text)) + '</p>' +
+                    (q.source ? '<p class="text-xs text-stone-400 mt-2">— ' + esc(q.source) + '</p>' : '') +
+                  '</div>';
+                }).join('') + '</div>'
+              : '<p class="text-xs text-stone-400">아직 남겨둔 밑줄이 없습니다.</p>') +
+          '</section>' +
+          '<section class="max-w-3xl mx-auto py-8 border-b border-stone-200/80 dark:border-stone-800">' +
+            '<div class="flex items-center justify-between mb-4"><h2 class="font-serif-body text-lg font-bold">재감상 · 재독 기록 (' + (r.rewatchLogs || []).length + ')</h2>' + (state.isAdmin ? '<button data-action="add-rewatch-inline" data-id="' + esc(r.id) + '" class="text-xs px-2.5 py-1 rounded-lg bg-stone-200/70 dark:bg-stone-800">+ 재감상 추가</button>' : '') + '</div>' +
+            renderRewatchChart(r.rewatchLogs, cat.accent) +
+            ((r.rewatchLogs || []).length
+              ? '<div class="space-y-2.5">' + r.rewatchLogs.map(function (l) {
+                  return '<div class="flex items-start gap-3 text-xs p-3 rounded-xl bg-white dark:bg-[#1D1C1A] border border-stone-200/70 dark:border-stone-800">' +
+                    '<span class="shrink-0 font-mono text-stone-400">' + esc(l.date) + '</span>' +
+                    '<span class="shrink-0 font-bold" style="color:' + cat.accent + '">★' + Number(l.rating).toFixed(1) + '</span>' +
+                    '<p class="text-stone-700 dark:text-stone-300">' + esc(l.note) + '</p>' +
+                  '</div>';
+                }).join('') + '</div>'
+              : '<p class="text-xs text-stone-400">아직 재감상 기록이 없습니다.</p>') +
+          '</section>' +
+          (related.length ? '<section class="max-w-3xl mx-auto py-8 border-b border-stone-200/80 dark:border-stone-800"><h2 class="font-serif-body text-lg font-bold mb-4">함께 보면 좋은 작품</h2><div class="flex flex-wrap gap-6">' + related.map(function (x) { return renderObjectCard(x, false); }).join('') + '</div></section>' : '') +
+          '<section class="max-w-3xl mx-auto py-8">' +
+            '<h2 class="font-serif-body text-lg font-bold mb-4">독자 엽서 (' + cards.length + ')</h2>' +
+            '<form id="postcard-form" data-review-id="' + esc(r.id) + '" class="p-4 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800 mb-5">' +
+              '<div class="flex flex-col sm:flex-row gap-2">' +
+                '<input name="author" required placeholder="이름 또는 별명" class="sm:w-44 text-xs px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700" />' +
+                '<input name="message" required placeholder="이 기록에 짧은 엽서를 남겨주세요 (관리자 승인 후 공개)" class="flex-1 text-xs px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700" />' +
+                '<button type="submit" class="text-xs px-4 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">보내기</button>' +
+              '</div>' +
+            '</form>' +
+            (cards.length
+              ? '<div class="space-y-3">' + cards.map(function (p) {
+                  return '<div class="p-4 rounded-xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800 flex items-start justify-between gap-3">' +
+                    '<div><div class="flex items-center gap-2 text-xs"><span class="font-bold">' + esc(p.author) + '</span><span class="text-stone-400">' + esc((p.createdAt || '').slice(0, 10)) + '</span>' + (!p.approved ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[10px]">승인 대기</span>' : '') + '</div><p class="font-serif-body text-sm mt-1.5 text-stone-700 dark:text-stone-300">' + esc(p.message) + '</p></div>' +
+                    (state.isAdmin ? '<div class="flex items-center gap-1 shrink-0">' + (!p.approved ? '<button data-action="approve-postcard" data-id="' + esc(p.id) + '" class="text-[11px] px-2 py-1 rounded bg-emerald-600 text-white">승인</button>' : '') + '<button data-action="delete-postcard" data-id="' + esc(p.id) + '" class="text-[11px] px-2 py-1 rounded bg-stone-200 dark:bg-stone-800">삭제</button></div>' : '') +
+                  '</div>';
+                }).join('') + '</div>'
+              : '<p class="text-xs text-stone-400">아직 도착한 엽서가 없습니다.</p>') +
+          '</section>';
+      }
+
+      function viewSeries() {
+        return '' +
+          '<div class="flex items-end justify-between pb-6 mb-8 border-b border-stone-200/80 dark:border-stone-800">' +
+            '<div><p class="text-[11px] uppercase tracking-[0.2em] text-stone-400">CURATED SERIES</p><h1 class="font-serif-body text-2xl sm:text-3xl font-bold mt-1">기획 시리즈</h1></div>' +
+            (state.isAdmin ? '<button data-action="open-series-editor" class="text-xs px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">+ 새 시리즈</button>' : '') +
+          '</div>' +
+          '<div class="space-y-10">' +
+            state.series.map(function (s) {
+              var works = (s.reviewIds || []).map(function (id) { return state.reviews.find(function (r) { return r.id === id; }); }).filter(Boolean);
+              return '<section class="p-6 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800">' +
+                '<div class="flex items-start justify-between gap-4 mb-5">' +
+                  '<div>' +
+                    '<span class="inline-block text-[10px] font-semibold tracking-widest uppercase px-2 py-0.5 rounded-full text-white mb-2" style="background:' + esc(s.accent || '#2E5E4E') + '">SERIES · ' + works.length + '편</span>' +
+                    '<h2 class="font-serif-body text-xl font-bold">' + esc(s.title) + '</h2>' +
+                    '<p class="text-xs text-stone-500 mt-1">' + esc(s.subtitle) + '</p>' +
+                    '<p class="font-serif-body text-sm text-stone-600 dark:text-stone-300 mt-2.5 max-w-2xl">' + esc(s.description) + '</p>' +
+                  '</div>' +
+                  (state.isAdmin ? '<div class="flex gap-1.5 shrink-0"><button data-action="open-series-editor" data-id="' + esc(s.id) + '" class="text-xs px-2.5 py-1 rounded bg-stone-100 dark:bg-stone-800">수정</button><button data-action="delete-series" data-id="' + esc(s.id) + '" class="text-xs px-2.5 py-1 rounded bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">삭제</button></div>' : '') +
+                '</div>' +
+                '<div class="flex flex-wrap gap-6">' + works.map(function (r) { return renderObjectCard(r, false); }).join('') + '</div>' +
+              '</section>';
+            }).join('') +
+          '</div>';
+      }
+
+      function viewHighlights() {
+        var quotes = getAllQuotes();
+        if (state.hlCat !== '전체') quotes = quotes.filter(function (q) { return q.cat === state.hlCat; });
+        if (state.hlQuery.trim()) {
+          var kw = state.hlQuery.trim().toLowerCase();
+          quotes = quotes.filter(function (q) {
+            return q.text.toLowerCase().indexOf(kw) >= 0 || q.workTitle.toLowerCase().indexOf(kw) >= 0 || q.creator.toLowerCase().indexOf(kw) >= 0;
+          });
+        }
+        return '' +
+          '<div class="pb-6 mb-6 border-b border-stone-200/80 dark:border-stone-800"><p class="text-[11px] uppercase tracking-[0.2em] text-stone-400">HIGHLIGHTS</p><h1 class="font-serif-body text-2xl sm:text-3xl font-bold mt-1">밑줄 긋기 (' + quotes.length + ')</h1></div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-3 mb-6">' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              '<button data-action="hl-cat" data-cat="전체" class="px-3 py-1.5 rounded-full text-xs ' + (state.hlCat === '전체' ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900' : 'bg-stone-200/60 dark:bg-stone-800') + '">전체</button>' +
+              CATS.map(function (c) {
+                var act = state.hlCat === c.id;
+                return '<button data-action="hl-cat" data-cat="' + c.id + '" class="px-3 py-1.5 rounded-full text-xs ' + (act ? 'text-white' : 'bg-stone-200/60 dark:bg-stone-800') + '" style="' + (act ? 'background:' + c.accent : '') + '">' + esc(c.label) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<input id="hl-search-input" value="' + esc(state.hlQuery) + '" placeholder="문장·작품 검색..." class="text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-[#1D1C1A] border border-stone-200 dark:border-stone-700 w-52" />' +
+          '</div>' +
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+            quotes.map(function (q) {
+              var c = catObj(q.cat);
+              return '<div class="p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800 flex flex-col justify-between">' +
+                '<p class="font-serif-body text-[15px] leading-relaxed whitespace-pre-line">' + (q.spoiler ? '<span data-action="toggle-spoiler" class="spoiler-inline">' + esc(q.text) + '</span>' : esc(q.text)) + '</p>' +
+                '<div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs text-stone-500">' +
+                  '<span><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:' + c.accent + '"></span>《' + esc(q.workTitle) + '》 · ' + esc(q.creator) + (q.source ? ' (' + esc(q.source) + ')' : '') + '</span>' +
+                  '<button data-action="open-review" data-id="' + esc(q.reviewId) + '" class="underline">보기</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+      }
+
+      function viewWatchlist() {
+        var list = state.queueTab === '전체' ? state.watchlist : state.watchlist.filter(function (w) { return w.status === state.queueTab; });
+        return '' +
+          '<div class="pb-6 mb-6 border-b border-stone-200/80 dark:border-stone-800"><p class="text-[11px] uppercase tracking-[0.2em] text-stone-400">WATCHLIST & READING QUEUE</p><h1 class="font-serif-body text-2xl sm:text-3xl font-bold mt-1">감상 목록</h1></div>' +
+          (state.isAdmin ? '<form id="watchlist-form" class="p-4 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800 mb-6 grid grid-cols-1 sm:grid-cols-5 gap-2">' +
+            '<select name="cat" class="text-xs px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700">' + CATS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + '</option>'; }).join('') + '</select>' +
+            '<input name="workTitle" required placeholder="작품명" class="text-xs px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700" />' +
+            '<input name="creator" required placeholder="저자/감독/아티스트" class="text-xs px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700" />' +
+            '<input name="memo" placeholder="짧은 메모" class="text-xs px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700" />' +
+            '<button type="submit" class="text-xs px-3 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">+ 추가</button>' +
+          '</form>' : '') +
+          '<div class="flex gap-1.5 mb-5">' +
+            [['전체', '전체'], ['planned', '예정'], ['done', '완료']].map(function (pair) {
+              return '<button data-action="queue-tab" data-tab="' + pair[0] + '" class="px-3 py-1.5 rounded-full text-xs ' + (state.queueTab === pair[0] ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900' : 'bg-stone-200/60 dark:bg-stone-800') + '">' + pair[1] + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="space-y-2.5">' +
+            list.map(function (w) {
+              var c = catObj(w.cat);
+              return '<div class="p-4 rounded-xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800 flex items-center justify-between gap-3">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + c.accent + '"></span>' +
+                  '<div class="min-w-0">' +
+                    '<p class="font-serif-body text-sm font-bold truncate ' + (w.status === 'done' ? 'line-through opacity-60' : '') + '">' + esc(w.workTitle) + ' <span class="font-sans font-normal text-xs text-stone-400">· ' + esc(w.creator) + '</span></p>' +
+                    (w.memo ? '<p class="text-xs text-stone-500 mt-0.5">' + esc(w.memo) + '</p>' : '') +
+                  '</div>' +
+                '</div>' +
+                (state.isAdmin ? '<div class="flex items-center gap-1.5 shrink-0">' +
+                  '<button data-action="write-from-watch" data-id="' + esc(w.id) + '" class="text-[11px] px-2.5 py-1 rounded bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900">리뷰 쓰기 →</button>' +
+                  '<button data-action="toggle-watch" data-id="' + esc(w.id) + '" class="text-[11px] px-2.5 py-1 rounded bg-stone-100 dark:bg-stone-800">' + (w.status === 'done' ? '예정으로' : '완료') + '</button>' +
+                  '<button data-action="delete-watch" data-id="' + esc(w.id) + '" class="text-[11px] px-2 py-1 rounded text-rose-600">삭제</button>' +
+                '</div>' : '') +
+              '</div>';
+            }).join('') +
+          '</div>';
+      }
+
+      function viewStats() {
+        var total = state.reviews.length;
+        var avg = total ? (state.reviews.reduce(function (a, r) { return a + Number(r.rating || 0); }, 0) / total).toFixed(2) : '0.00';
+        var totalQuotes = getAllQuotes().length;
+        var totalRewatch = state.reviews.reduce(function (a, r) { return a + (r.rewatchLogs ? r.rewatchLogs.length : 0); }, 0);
+        var hall = state.reviews.filter(function (r) { return Number(r.rating) >= 5.0; });
+        var ratingSteps = [5.0, 4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0, 0.5];
+        var maxBucket = Math.max.apply(null, [1].concat(ratingSteps.map(function (s) { return state.reviews.filter(function (r) { return Number(r.rating) === s; }).length; })));
+
+        return '' +
+          '<div class="pb-6 mb-8 border-b border-stone-200/80 dark:border-stone-800"><p class="text-[11px] uppercase tracking-[0.2em] text-stone-400">ARCHIVE ANALYTICS</p><h1 class="font-serif-body text-2xl sm:text-3xl font-bold mt-1">아카이브 통계</h1></div>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">' +
+            '<div class="p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800"><p class="text-xs text-stone-400">총 아카이브</p><p class="text-2xl font-bold mt-1">' + total + '</p></div>' +
+            '<div class="p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800"><p class="text-xs text-stone-400">평균 별점</p><p class="text-2xl font-bold mt-1">★' + avg + '</p></div>' +
+            '<div class="p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800"><p class="text-xs text-stone-400">밑줄 문장</p><p class="text-2xl font-bold mt-1">' + totalQuotes + '</p></div>' +
+            '<div class="p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800"><p class="text-xs text-stone-400">재감상 기록</p><p class="text-2xl font-bold mt-1">' + totalRewatch + '</p></div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">' +
+            '<div class="p-6 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800"><h2 class="font-serif-body text-base font-bold mb-4">분야별 분포</h2><div class="space-y-3">' +
+              CATS.map(function (c) {
+                var cnt = state.reviews.filter(function (r) { return r.cat === c.id; }).length;
+                var pct = total ? Math.round((cnt / total) * 100) : 0;
+                return '<div><div class="flex justify-between text-xs mb-1"><span>' + esc(c.label) + '</span><span class="text-stone-400">' + cnt + '편 (' + pct + '%)</span></div><div class="h-2 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden"><div class="h-full rounded-full" style="width:' + pct + '%;background:' + c.accent + '"></div></div></div>';
+              }).join('') +
+            '</div></div>' +
+            '<div class="p-6 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800"><h2 class="font-serif-body text-base font-bold mb-4">별점 히스토그램</h2><div class="space-y-2">' +
+              ratingSteps.map(function (s) {
+                var cnt = state.reviews.filter(function (r) { return Number(r.rating) === s; }).length;
+                return '<div class="flex items-center gap-2 text-xs"><span class="w-10 text-stone-500">★' + s.toFixed(1) + '</span><div class="flex-1 h-2 rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden"><div class="h-full rounded-full bg-stone-800 dark:bg-stone-200" style="width:' + (cnt / maxBucket * 100) + '%"></div></div><span class="w-5 text-right text-stone-400">' + cnt + '</span></div>';
+              }).join('') +
+            '</div></div>' +
+          '</div>' +
+          (hall.length ? '<section><h2 class="font-serif-body text-xl font-bold mb-4">명예의 전당 (★5.0)</h2><div class="flex flex-wrap gap-6">' + hall.map(function (r) { return renderObjectCard(r, false); }).join('') + '</div></section>' : '');
+      }
+
+      function viewAbout() {
+        return '' +
+          '<div class="max-w-2xl mx-auto py-8">' +
+            '<p class="text-[11px] uppercase tracking-[0.22em] text-stone-400 mb-2">ABOUT</p>' +
+            '<h1 class="font-serif-body text-3xl font-bold mb-4">' + esc(SITE.name) + '</h1>' +
+            '<p class="text-sm text-stone-500 mb-6">' + esc(SITE.subtitle) + '</p>' +
+            '<p class="font-serif-body text-base leading-[2] text-stone-700 dark:text-stone-300 mb-8">' + esc(SITE.intro) + '</p>' +
+            '<div class="p-5 rounded-2xl bg-white dark:bg-[#1D1C1A] border border-stone-200/80 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-400 space-y-2">' +
+              '<p>• <strong>6개 장르 오브제 서가</strong>: 문학(책) · 영화(DVD) · 음악(CD) · 공연/전시(티켓) · 스포츠(트로피) · 기사(신문 표지 뭉치)</p>' +
+              '<p>• <strong>기록 기능</strong>: 원문 밑줄 긋기, 스포일러 블러, 재감상 추이 그래프, 기획 시리즈, 감상 목록, JSON 백업/복원</p>' +
+            '</div>' +
+          '</div>';
+      }
+
+      // =========================================================================
+      // 7. ROUTER & HEADER
+      // =========================================================================
+      var NAV_ITEMS = [
+        { route: 'home', label: '홈' },
+        { route: 'cat/lit', label: '문학' },
+        { route: 'cat/film', label: '영화' },
+        { route: 'cat/music', label: '음악' },
+        { route: 'cat/stage', label: '공연·전시' },
+        { route: 'cat/sports', label: '스포츠' },
+        { route: 'cat/article', label: '기사' },
+        { route: 'series', label: '시리즈' },
+        { route: 'quotes', label: '밑줄' },
+        { route: 'watchlist', label: '감상목록' },
+        { route: 'stats', label: '통계' },
+        { route: 'about', label: '소개' }
+      ];
+
+      function currentRoute() {
+        return (location.hash || '#home').replace(/^#/, '') || 'home';
+      }
+
+      function renderHeader() {
+        var route = currentRoute();
+        var dNav = document.getElementById('desktop-nav');
+        var mNav = document.getElementById('mobile-nav-links');
+        if (dNav) {
+          dNav.innerHTML = NAV_ITEMS.map(function (item) {
+            return '<a href="#' + item.route + '" data-action="nav" data-route="' + item.route + '" class="px-2.5 py-1.5 rounded-lg transition ' + (route === item.route ? 'bg-stone-200/80 dark:bg-stone-800 text-stone-900 dark:text-white font-semibold' : 'hover:bg-stone-200/50 dark:hover:bg-stone-800/60') + '">' + esc(item.label) + '</a>';
+          }).join('');
+        }
+        if (mNav) {
+          mNav.innerHTML = NAV_ITEMS.map(function (item) {
+            return '<a href="#' + item.route + '" data-action="nav" data-route="' + item.route + '" class="px-2 py-2 rounded-lg ' + (route === item.route ? 'bg-stone-200 dark:bg-stone-800 font-semibold' : 'hover:bg-stone-200/50 dark:hover:bg-stone-800') + '">' + esc(item.label) + '</a>';
+          }).join('');
+        }
+        var adminBox = document.getElementById('admin-header-actions');
+        if (adminBox) {
+          adminBox.innerHTML = state.isAdmin
+            ? '<button data-action="open-editor" class="text-xs px-2.5 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">+ 새 기록</button>' +
+              '<button data-action="open-backup" class="hidden sm:inline text-xs px-2.5 py-1.5 rounded-lg bg-stone-200/80 dark:bg-stone-800">💾 백업/복원</button>' +
+              '<button data-action="logout-admin" class="text-xs px-2 py-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">로그아웃</button>'
+            : '<button data-action="open-admin-login" class="text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition">관리자</button>';
+        }
+      }
+
+      function renderRoute() {
+        var route = currentRoute();
+        renderHeader();
+        var main = document.getElementById('app');
+        if (!main) return;
+
+        if (route === 'home') main.innerHTML = viewHome();
+        else if (route.indexOf('cat/') === 0) main.innerHTML = viewCategory(route.split('/')[1]);
+        else if (route.indexOf('review/') === 0) main.innerHTML = viewReview(route.split('/')[1]);
+        else if (route === 'series') main.innerHTML = viewSeries();
+        else if (route === 'quotes' || route === 'highlights') main.innerHTML = viewHighlights();
+        else if (route === 'watchlist') main.innerHTML = viewWatchlist();
+        else if (route === 'stats') main.innerHTML = viewStats();
+        else if (route === 'about') main.innerHTML = viewAbout();
+        else main.innerHTML = viewHome();
+
+        bindCoverImages();
+        bindInlineForms();
+      }
+
+      // =========================================================================
+      // 8. MODALS (SEARCH, ADMIN, EDITOR, SERIES, THUMBNAIL, BACKUP)
+      // =========================================================================
+      function openModal(html) {
+        var root = document.getElementById('modal-root');
+        if (!root) return;
+        root.innerHTML = '<div class="bg-[#FAF9F6] dark:bg-[#1B1A18] border border-stone-200 dark:border-stone-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll p-6 relative">' + html + '</div>';
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+      }
+
+      function closeModal() {
+        var root = document.getElementById('modal-root');
+        if (!root) return;
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+        root.innerHTML = '';
+      }
+
+      function openSearchModal() {
+        openModal(
+          '<div class="flex items-center justify-between mb-4"><h3 class="font-serif-body text-lg font-bold">통합 검색</h3><button data-action="close-modal" class="text-sm px-2 py-1 rounded hover:bg-stone-200 dark:hover:bg-stone-800">✕</button></div>' +
+          '<input id="global-search-input" autofocus placeholder="작품명, 저자/기자, 태그, 본문 검색..." class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 mb-4" />' +
+          '<div id="global-search-results" class="space-y-2 max-h-80 overflow-y-auto custom-scroll"></div>'
+        );
+        var input = document.getElementById('global-search-input');
+        var box = document.getElementById('global-search-results');
+        var run = function () {
+          var kw = (input.value || '').trim().toLowerCase();
+          var hits = kw
+            ? state.reviews.filter(function (r) { return [r.workTitle, r.reviewTitle, r.creator, r.body, (r.tags || []).join(' ')].join(' ').toLowerCase().indexOf(kw) >= 0; })
+            : state.reviews.slice(0, 6);
+          box.innerHTML = hits.length
+            ? hits.map(function (r) {
+                var c = catObj(r.cat);
+                return '<div data-action="open-review" data-id="' + esc(r.id) + '" class="cursor-pointer p-3 rounded-xl hover:bg-stone-200/60 dark:hover:bg-stone-800 flex items-center justify-between gap-2">' +
+                  '<div class="min-w-0"><span class="text-[10px] px-1.5 py-0.5 rounded text-white mr-1.5" style="background:' + c.accent + '">' + esc(c.label) + '</span><span class="font-serif-body text-sm font-bold">' + esc(r.workTitle) + '</span><span class="text-xs text-stone-400 ml-1.5">' + esc(r.creator) + '</span></div>' +
+                  '<span class="text-xs text-stone-400 shrink-0">★' + Number(r.rating || 0).toFixed(1) + '</span>' +
+                '</div>';
+              }).join('')
+            : '<p class="text-xs text-stone-400 py-6 text-center">검색 결과가 없습니다.</p>';
+        };
+        input.addEventListener('input', run);
+        run();
+      }
+
+      function openAdminLoginModal() {
+        if (state.isAdmin) { showToast('이미 관리자 모드입니다.'); return; }
+        openModal(
+          '<div class="flex items-center justify-between mb-4"><h3 class="font-serif-body text-lg font-bold">관리자 로그인</h3><button data-action="close-modal" class="text-sm px-2 py-1 rounded hover:bg-stone-200 dark:hover:bg-stone-800">✕</button></div>' +
+          '<form id="admin-login-form" class="space-y-3">' +
+            '<input type="password" name="pw" required autofocus placeholder="관리자 비밀번호 입력" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" />' +
+            '<button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-medium">로그인</button>' +
+          '</form>'
+        );
+        document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (e.target.pw.value === SITE.adminPw) {
+            state.isAdmin = true;
+            closeModal();
+            renderRoute();
+            showToast('관리자 모드로 전환되었습니다.');
+          } else {
+            showToast('비밀번호가 일치하지 않습니다.');
+          }
+        });
+      }
+
+      function openEditorModal(editId, defaultCat, prefill) {
+        var r = editId ? state.reviews.find(function (x) { return x.id === editId; }) : null;
+        var cat = r ? r.cat : ((prefill && prefill.cat) || defaultCat || 'lit');
+        var am = (r && r.articleMeta) || {};
+        var sm = (r && r.sportsMeta) || {};
+        var workVal = r ? r.workTitle : ((prefill && prefill.workTitle) || '');
+        var creatorVal = r ? r.creator : ((prefill && prefill.creator) || '');
+        var subVal = r ? (am.section || r.sub) : catObj(cat).subs[0];
+
+        openModal(
+          '<div class="flex items-center justify-between mb-4"><h3 class="font-serif-body text-lg font-bold">' + (r ? '기록 수정' : '새 기록 작성') + '</h3><button data-action="close-modal" class="text-sm px-2 py-1 rounded hover:bg-stone-200 dark:hover:bg-stone-800">✕</button></div>' +
+          '<form id="review-editor-form" class="space-y-3 text-xs">' +
+            '<div class="grid grid-cols-2 gap-2.5">' +
+              '<div><label class="block text-stone-500 mb-1">분야</label><select name="cat" id="ed-cat" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700">' + CATS.map(function (c) { return '<option value="' + c.id + '"' + (cat === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') + '</select></div>' +
+              '<div><label class="block text-stone-500 mb-1">세부 분류 / 영역</label><input name="sub" id="ed-sub" value="' + esc(subVal) + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+              '<div><label class="block text-stone-500 mb-1">작품명 / 기사 제목 *</label><input name="workTitle" required value="' + esc(workVal) + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+              '<div><label class="block text-stone-500 mb-1">저자 / 감독 / 작성 기자 *</label><input name="creator" required value="' + esc(creatorVal) + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+            '</div>' +
+            '<div id="ed-article-box" class="' + (cat === 'article' ? '' : 'hidden') + ' p-3.5 rounded-xl bg-stone-100/80 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 space-y-2.5">' +
+              '<p class="font-bold text-stone-700 dark:text-stone-300">📰 기사 전용 정보</p>' +
+              '<div class="grid grid-cols-2 gap-2">' +
+                '<div><label class="block text-stone-500 mb-1">영역</label><select name="artSection" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">' + ARTICLE_SECTIONS.map(function (s) { return '<option value="' + s + '"' + (subVal === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+                '<div><label class="block text-stone-500 mb-1">발행시기</label><input name="artPubDate" value="' + esc(am.publishedAt || (r ? r.date : new Date().toISOString().slice(0, 10))) + '" placeholder="2026-12-18" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700" /></div>' +
+                '<div><label class="block text-stone-500 mb-1">매체명</label><input name="artMedia" value="' + esc(am.media || '') + '" placeholder="예: Re:코드 Press" class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700" /></div>' +
+                '<div><label class="block text-stone-500 mb-1">원문 링크</label><input name="artUrl" value="' + esc(am.sourceUrl || '') + '" placeholder="https://..." class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700" /></div>' +
+              '</div>' +
+            '</div>' +
+            '<div id="ed-sports-box" class="' + (cat === 'sports' ? '' : 'hidden') + ' p-3.5 rounded-xl bg-stone-100/80 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 space-y-2.5">' +
+              '<p class="font-bold text-stone-700 dark:text-stone-300">🏆 스포츠 직관 정보</p>' +
+              '<div class="grid grid-cols-3 gap-2">' +
+                '<input name="spStadium" value="' + esc(sm.stadium || '') + '" placeholder="구장명" class="px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700" />' +
+                '<input name="spMatchup" value="' + esc(sm.matchup || '') + '" placeholder="대진/스코어" class="px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700" />' +
+                '<select name="spResult" class="px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">' + ['승', '무', '패', '중립관전'].map(function (res) { return '<option value="' + res + '"' + (sm.result === res ? ' selected' : '') + '>' + res + '</option>'; }).join('') + '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-2.5">' +
+              '<div><label class="block text-stone-500 mb-1">발표연도</label><input name="year" value="' + esc(r ? r.year : new Date().getFullYear()) + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+              '<div><label class="block text-stone-500 mb-1">기록일</label><input name="date" type="date" value="' + esc(r ? r.date : new Date().toISOString().slice(0, 10)) + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+              '<div><label class="block text-stone-500 mb-1">별점 (0.5~5.0)</label><input name="rating" type="number" step="0.5" min="0.5" max="5" value="' + esc(r ? r.rating : 4.5) + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+            '</div>' +
+            '<div><label class="block text-stone-500 mb-1">서평 제목</label><input name="reviewTitle" value="' + esc(r ? r.reviewTitle : '') + '" placeholder="비워두면 작품명/기사 제목 사용" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+            '<div><label class="block text-stone-500 mb-1">한 줄 평</label><input name="oneLiner" value="' + esc(r ? r.oneLiner : '') + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+            '<div><label class="block text-stone-500 mb-1">내용 (스포일러: ||내용||, 예고편: @[trailer](유튜브ID|설명))</label><textarea name="body" rows="7" required class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 leading-relaxed">' + esc(r ? r.body : '') + '</textarea></div>' +
+            '<div><label class="block text-stone-500 mb-1">태그 (쉼표로 구분)</label><input name="tags" value="' + esc(r ? (r.tags || []).join(', ') : '') + '" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+            '<div class="flex justify-end gap-2 pt-2"><button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg bg-stone-200 dark:bg-stone-800">취소</button><button type="submit" class="px-5 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">저장하기</button></div>' +
+          '</form>'
+        );
+
+        var catSel = document.getElementById('ed-cat');
+        catSel.addEventListener('change', function () {
+          var v = catSel.value;
+          document.getElementById('ed-article-box').classList.toggle('hidden', v !== 'article');
+          document.getElementById('ed-sports-box').classList.toggle('hidden', v !== 'sports');
+          document.getElementById('ed-sub').value = catObj(v).subs[0];
+        });
+
+        document.getElementById('review-editor-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var fd = new FormData(e.target);
+          var cVal = fd.get('cat');
+          var next = r ? clone(r) : { id: cVal + '-' + Date.now(), likes: 0, quotes: [], rewatchLogs: [], thumbStyle: { frame: 'none', filter: 'none' }, coverUrl: '' };
+          next.cat = cVal;
+          next.sub = cVal === 'article' ? fd.get('artSection') : String(fd.get('sub') || '').trim();
+          next.workTitle = String(fd.get('workTitle') || '').trim();
+          next.creator = String(fd.get('creator') || '').trim();
+          next.year = String(fd.get('year') || '').trim();
+          next.date = String(fd.get('date') || '').trim();
+          next.rating = Number(fd.get('rating') || 4.5);
+          next.reviewTitle = String(fd.get('reviewTitle') || '').trim() || next.workTitle;
+          next.oneLiner = String(fd.get('oneLiner') || '').trim();
+          next.body = String(fd.get('body') || '').trim();
+          next.tags = String(fd.get('tags') || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+
+          if (cVal === 'article') {
+            next.articleMeta = {
+              section: fd.get('artSection'),
+              publishedAt: String(fd.get('artPubDate') || next.date).trim(),
+              reporter: next.creator,
+              media: String(fd.get('artMedia') || '').trim(),
+              sourceUrl: String(fd.get('artUrl') || '').trim()
+            };
+          }
+          if (cVal === 'sports') {
+            next.sportsMeta = {
+              stadium: String(fd.get('spStadium') || '').trim(),
+              matchup: String(fd.get('spMatchup') || '').trim(),
+              result: fd.get('spResult')
+            };
+          }
+
+          var idx = state.reviews.findIndex(function (x) { return x.id === next.id; });
+          if (idx >= 0) state.reviews[idx] = next;
+          else state.reviews.unshift(next);
+
+          await saveDoc('reviews', next);
+          closeModal();
+          location.hash = '#review/' + next.id;
+          renderRoute();
+          showToast('기록이 저장되었습니다.');
+        });
+      }
+
+      function openSeriesEditorModal(editId) {
+        var s = editId ? state.series.find(function (x) { return x.id === editId; }) : null;
+        openModal(
+          '<div class="flex items-center justify-between mb-4"><h3 class="font-serif-body text-lg font-bold">' + (s ? '시리즈 수정' : '새 기획 시리즈') + '</h3><button data-action="close-modal" class="text-sm px-2 py-1 rounded hover:bg-stone-200 dark:hover:bg-stone-800">✕</button></div>' +
+          '<form id="series-editor-form" class="space-y-3 text-xs">' +
+            '<input name="title" required value="' + esc(s ? s.title : '') + '" placeholder="시리즈 제목" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" />' +
+            '<input name="subtitle" value="' + esc(s ? s.subtitle : '') + '" placeholder="부제" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" />' +
+            '<textarea name="description" rows="3" placeholder="시리즈 소개" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700">' + esc(s ? s.description : '') + '</textarea>' +
+            '<div class="max-h-44 overflow-y-auto custom-scroll border border-stone-200 dark:border-stone-800 rounded-xl p-3 space-y-1.5">' +
+              state.reviews.map(function (r) {
+                var checked = s && (s.reviewIds || []).indexOf(r.id) >= 0;
+                return '<label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" name="rids" value="' + esc(r.id) + '"' + (checked ? ' checked' : '') + ' /><span>[' + esc(catObj(r.cat).label) + '] ' + esc(r.workTitle) + '</span></label>';
+              }).join('') +
+            '</div>' +
+            '<div class="flex justify-end gap-2"><button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg bg-stone-200 dark:bg-stone-800">취소</button><button type="submit" class="px-5 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">저장</button></div>' +
+          '</form>'
+        );
+        document.getElementById('series-editor-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var fd = new FormData(e.target);
+          var next = s ? clone(s) : { id: 'ser-' + Date.now(), accent: '#2E5E4E' };
+          next.title = String(fd.get('title') || '').trim();
+          next.subtitle = String(fd.get('subtitle') || '').trim();
+          next.description = String(fd.get('description') || '').trim();
+          next.reviewIds = fd.getAll('rids');
+          var idx = state.series.findIndex(function (x) { return x.id === next.id; });
+          if (idx >= 0) state.series[idx] = next;
+          else state.series.unshift(next);
+          await saveDoc('series', next);
+          closeModal();
+          renderRoute();
+          showToast('시리즈가 저장되었습니다.');
+        });
+      }
+
+      function openThumbModal(id) {
+        var r = state.reviews.find(function (x) { return x.id === id; });
+        if (!r) return;
+        var ts = r.thumbStyle || { frame: 'none', filter: 'none' };
+        openModal(
+          '<div class="flex items-center justify-between mb-4"><h3 class="font-serif-body text-lg font-bold">🎨 썸네일 꾸미기</h3><button data-action="close-modal" class="text-sm px-2 py-1 rounded hover:bg-stone-200 dark:hover:bg-stone-800">✕</button></div>' +
+          '<form id="thumb-form" class="space-y-3 text-xs">' +
+            '<div><label class="block text-stone-500 mb-1">커스텀 이미지 URL</label><input name="coverUrl" id="th-url" value="' + esc(r.coverUrl || '') + '" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" /></div>' +
+            '<div><label class="block text-stone-500 mb-1">또는 로컬 이미지 업로드 (자동 압축)</label><input type="file" id="th-file" accept="image/*" class="w-full text-xs" /></div>' +
+            '<div class="grid grid-cols-2 gap-2.5">' +
+              '<div><label class="block text-stone-500 mb-1">프레임</label><select name="frame" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700"><option value="none"' + (ts.frame === 'none' ? ' selected' : '') + '>없음</option><option value="border"' + (ts.frame === 'border' ? ' selected' : '') + '>화이트 라인</option><option value="polaroid"' + (ts.frame === 'polaroid' ? ' selected' : '') + '>폴라로이드</option></select></div>' +
+              '<div><label class="block text-stone-500 mb-1">필터</label><select name="filter" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700"><option value="none"' + (ts.filter === 'none' ? ' selected' : '') + '>원본</option><option value="warm"' + (ts.filter === 'warm' ? ' selected' : '') + '>따뜻한 종이</option><option value="mono"' + (ts.filter === 'mono' ? ' selected' : '') + '>흑백</option><option value="film"' + (ts.filter === 'film' ? ' selected' : '') + '>필름</option></select></div>' +
+            '</div>' +
+            '<div class="flex justify-between pt-2"><button type="button" id="th-reset" class="px-3 py-2 rounded-lg bg-stone-200 dark:bg-stone-800">기본 표지로 복원</button><button type="submit" class="px-5 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">적용</button></div>' +
+          '</form>'
+        );
+
+        document.getElementById('th-file').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            var img = new Image();
+            img.onload = function () {
+              var canvas = document.createElement('canvas');
+              var scale = Math.min(1, 540 / img.width);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              document.getElementById('th-url').value = canvas.toDataURL('image/jpeg', 0.8);
+              showToast('이미지가 준비되었습니다. 적용을 눌러주세요.');
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('th-reset').addEventListener('click', async function () {
+          r.coverUrl = '';
+          r.thumbStyle = { frame: 'none', filter: 'none' };
+          ensureSeededIntegrity();
+          await saveDoc('reviews', r);
+          closeModal();
+          renderRoute();
+          showToast('기본 표지로 복원되었습니다.');
+        });
+
+        document.getElementById('thumb-form').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var fd = new FormData(e.target);
+          r.coverUrl = String(fd.get('coverUrl') || '').trim();
+          r.thumbStyle = { frame: fd.get('frame'), filter: fd.get('filter') };
+          await saveDoc('reviews', r);
+          closeModal();
+          renderRoute();
+          showToast('썸네일 스타일이 적용되었습니다.');
+        });
+      }
+
+      function openBackupModal() {
+        state.restoreDraft = null;
+        state.resetStep = 0;
+        var exportPayload = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          reviews: state.reviews,
+          series: state.series,
+          watchlist: state.watchlist,
+          postcards: state.postcards
+        }, null, 2);
+
+        openModal(
+          '<div class="flex items-center justify-between mb-4"><h3 class="font-serif-body text-lg font-bold">💾 데이터 백업 및 복원 (JSON)</h3><button data-action="close-modal" class="text-sm px-2 py-1 rounded hover:bg-stone-200 dark:hover:bg-stone-800">✕</button></div>' +
+          '<div class="space-y-5 text-xs">' +
+            '<div class="p-4 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2.5">' +
+              '<p class="font-bold">1. 현재 아카이브 백업하기</p>' +
+              '<p class="text-stone-500">리뷰 ' + state.reviews.length + '편 · 시리즈 ' + state.series.length + '개 · 감상목록 ' + state.watchlist.length + '개 · 엽서 ' + state.postcards.length + '개</p>' +
+              '<div class="flex flex-wrap gap-2">' +
+                '<button type="button" id="bk-download" class="px-3.5 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 font-medium">JSON 파일 다운로드</button>' +
+                '<button type="button" id="bk-copy" class="px-3.5 py-2 rounded-lg bg-stone-200 dark:bg-stone-800">백업 코드 복사</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="p-4 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2.5">' +
+              '<p class="font-bold">2. 백업 데이터 복원하기</p>' +
+              '<input type="file" id="bk-file" accept=".json,application/json" class="w-full" />' +
+              '<textarea id="bk-paste" rows="3" placeholder="또는 백업 JSON 코드를 여기에 붙여넣고 검증하세요..." class="w-full px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-300 dark:border-stone-700 font-mono text-[11px]"></textarea>' +
+              '<div id="bk-preview" class="hidden p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 space-y-2">' +
+                '<p id="bk-preview-text"></p>' +
+                '<div class="flex gap-2">' +
+                  '<button type="button" id="bk-apply-overwrite" class="px-3 py-1.5 rounded bg-emerald-700 text-white font-medium">전체 덮어쓰기</button>' +
+                  '<button type="button" id="bk-apply-merge" class="px-3 py-1.5 rounded bg-stone-800 text-white font-medium">기존 데이터에 병합</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800">' +
+              '<span class="text-stone-400">초기 기본 16편 상태로 되돌리기</span>' +
+              '<button type="button" id="bk-reset" class="px-3 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">초기화</button>' +
+            '</div>' +
+          '</div>'
+        );
+
+        document.getElementById('bk-download').addEventListener('click', function () {
+          var blob = new Blob([exportPayload], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'recode-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          a.click();
+          showToast('JSON 백업 파일이 다운로드되었습니다.');
+        });
+
+        document.getElementById('bk-copy').addEventListener('click', function () {
+          var ta = document.createElement('textarea');
+          ta.value = exportPayload;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('백업 코드가 클립보드에 복사되었습니다.');
+        });
+
+        var parseText = function (txt) {
+          try {
+            var obj = JSON.parse(txt);
+            if (!Array.isArray(obj.reviews)) throw new Error('Invalid');
+            state.restoreDraft = obj;
+            document.getElementById('bk-preview').classList.remove('hidden');
+            document.getElementById('bk-preview-text').textContent = '검증 완료: 리뷰 ' + obj.reviews.length + '편, 시리즈 ' + (obj.series || []).length + '개, 감상목록 ' + (obj.watchlist || []).length + '개, 엽서 ' + (obj.postcards || []).length + '개';
+          } catch (err) {
+            showToast('올바른 Re:코드 JSON 백업 형식이 아닙니다.');
+          }
+        };
+
+        document.getElementById('bk-file').addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () { parseText(r.result); };
+          r.readAsText(f);
+        });
+        document.getElementById('bk-paste').addEventListener('input', function (e) {
+          if (e.target.value.trim().indexOf('{') === 0) parseText(e.target.value);
+        });
+
+        var applyRestore = async function (mode) {
+          if (!state.restoreDraft) return;
+          var d = state.restoreDraft;
+          if (mode === 'overwrite') {
+            state.reviews = d.reviews || [];
+            state.series = d.series || [];
+            state.watchlist = d.watchlist || [];
+            state.postcards = d.postcards || [];
+          } else {
+            var mergeById = function (cur, inc) {
+              var m = {};
+              cur.forEach(function (x) { m[x.id] = x; });
+              (inc || []).forEach(function (x) { m[x.id] = x; });
+              return Object.values(m);
+            };
+            state.reviews = mergeById(state.reviews, d.reviews);
+            state.series = mergeById(state.series, d.series);
+            state.watchlist = mergeById(state.watchlist, d.watchlist);
+            state.postcards = mergeById(state.postcards, d.postcards);
+          }
+          ensureSeededIntegrity();
+          saveLocalCache();
+          for (var i = 0; i < state.reviews.length; i++) await saveDoc('reviews', state.reviews[i]);
+          closeModal();
+          renderRoute();
+          showToast('복원이 완료되었습니다.');
+        };
+
+        document.getElementById('bk-apply-overwrite').addEventListener('click', function () { applyRestore('overwrite'); });
+        document.getElementById('bk-apply-merge').addEventListener('click', function () { applyRestore('merge'); });
+
+        document.getElementById('bk-reset').addEventListener('click', function (e) {
+          if (state.resetStep === 0) {
+            state.resetStep = 1;
+            e.target.textContent = '정말 초기화할까요? (한 번 더 클릭)';
+            return;
+          }
+          state.reviews = clone(SEED_REVIEWS);
+          state.series = clone(SEED_SERIES);
+          state.watchlist = clone(SEED_WATCHLIST);
+          state.postcards = [];
+          saveLocalCache();
+          closeModal();
+          renderRoute();
+          showToast('초기 상태로 되돌렸습니다.');
+        });
+      }
+
+      // =========================================================================
+      // 9. INLINE FORM BINDING & GLOBAL EVENT DELEGATION
+      // =========================================================================
+      function bindInlineForms() {
+        var pcForm = document.getElementById('postcard-form');
+        if (pcForm) {
+          pcForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            var item = {
+              id: 'pc-' + Date.now(),
+              reviewId: pcForm.dataset.reviewId,
+              author: String(fd.get('author') || '').trim(),
+              message: String(fd.get('message') || '').trim(),
+              approved: state.isAdmin,
+              createdAt: new Date().toISOString()
+            };
+            state.postcards.unshift(item);
+            await saveDoc('postcards', item);
+            renderRoute();
+            showToast(state.isAdmin ? '엽서가 등록되었습니다.' : '엽서가 전달되었습니다. 관리자 승인 후 공개됩니다.');
+          });
+        }
+
+        var wlForm = document.getElementById('watchlist-form');
+        if (wlForm) {
+          wlForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var fd = new FormData(e.target);
+            var item = {
+              id: 'w-' + Date.now(),
+              cat: fd.get('cat'),
+              workTitle: String(fd.get('workTitle') || '').trim(),
+              creator: String(fd.get('creator') || '').trim(),
+              memo: String(fd.get('memo') || '').trim(),
+              status: 'planned'
+            };
+            state.watchlist.unshift(item);
+            await saveDoc('watchlist', item);
+            renderRoute();
+            showToast('감상 목록에 추가되었습니다.');
+          });
+        }
+
+        var hlInput = document.getElementById('hl-search-input');
+        if (hlInput) {
+          hlInput.addEventListener('input', function (e) {
+            state.hlQuery = e.target.value;
+            renderRoute();
+            var nextEl = document.getElementById('hl-search-input');
+            if (nextEl) { nextEl.focus(); nextEl.setSelectionRange(nextEl.value.length, nextEl.value.length); }
+          });
+        }
+
+        var sortSel = document.querySelector('select[data-action="cat-sort"]');
+        if (sortSel) {
+          sortSel.addEventListener('change', function (e) {
+            state.catSort = e.target.value;
+            renderRoute();
+          });
+        }
+      }
+
+      document.addEventListener('click', async function (e) {
+        var target = e.target.closest('[data-action]');
+        if (!target) {
+          if (e.target.id === 'modal-root') closeModal();
+          return;
+        }
+        var action = target.dataset.action;
+
+        if (action === 'nav') {
+          e.preventDefault();
+          state.catSub = '전체';
+          var mn = document.getElementById('mobile-nav');
+          if (mn) mn.classList.add('hidden');
+          location.hash = '#' + target.dataset.route;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'open-review') {
+          closeModal();
+          location.hash = '#review/' + target.dataset.id;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'toggle-mobile-nav') {
+          var mn2 = document.getElementById('mobile-nav');
+          if (mn2) mn2.classList.toggle('hidden');
+        } else if (action === 'toggle-dark') {
+          document.documentElement.classList.toggle('dark');
+          var isDark = document.documentElement.classList.contains('dark');
+          var icon = document.getElementById('dark-icon');
+          if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+          try { localStorage.setItem('recode_dark', isDark ? '1' : '0'); } catch (err) {}
+        } else if (action === 'open-search') {
+          openSearchModal();
+        } else if (action === 'open-admin-login') {
+          openAdminLoginModal();
+        } else if (action === 'logout-admin') {
+          state.isAdmin = false;
+          renderRoute();
+          showToast('로그아웃되었습니다.');
+        } else if (action === 'open-editor') {
+          openEditorModal(target.dataset.id || null, target.dataset.cat || 'lit');
+        } else if (action === 'write-from-watch') {
+          var wItem = state.watchlist.find(function (x) { return x.id === target.dataset.id; });
+          if (wItem) openEditorModal(null, wItem.cat, wItem);
+        } else if (action === 'open-series-editor') {
+          openSeriesEditorModal(target.dataset.id || null);
+        } else if (action === 'open-thumb') {
+          openThumbModal(target.dataset.id);
+        } else if (action === 'open-backup') {
+          openBackupModal();
+        } else if (action === 'close-modal') {
+          closeModal();
+        } else if (action === 'next-quote') {
+          state.todayQuoteIdx += 1;
+          renderRoute();
+        } else if (action === 'toggle-spoiler') {
+          target.classList.toggle('revealed');
+        } else if (action === 'toggle-all-spoilers') {
+          state.allSpoilersOpen = !state.allSpoilersOpen;
+          renderRoute();
+        } else if (action === 'cat-sub') {
+          state.catSub = target.dataset.sub;
+          renderRoute();
+        } else if (action === 'hl-cat') {
+          state.hlCat = target.dataset.cat;
+          renderRoute();
+        } else if (action === 'queue-tab') {
+          state.queueTab = target.dataset.tab;
+          renderRoute();
+        } else if (action === 'like-review') {
+          var id = target.dataset.id;
+          var r = state.reviews.find(function (x) { return x.id === id; });
+          if (!r) return;
+          if (state.sessionLikes[id]) {
+            delete state.sessionLikes[id];
+            r.likes = Math.max(0, Number(r.likes || 0) - 1);
+          } else {
+            state.sessionLikes[id] = true;
+            r.likes = Number(r.likes || 0) + 1;
+          }
+          await saveDoc('reviews', r);
+          renderRoute();
+        } else if (action === 'delete-review') {
+          var delId = target.dataset.id;
+          state.reviews = state.reviews.filter(function (x) { return x.id !== delId; });
+          await removeDoc('reviews', delId);
+          location.hash = '#home';
+          renderRoute();
+          showToast('기록이 삭제되었습니다.');
+        } else if (action === 'delete-series') {
+          var sId = target.dataset.id;
+          state.series = state.series.filter(function (x) { return x.id !== sId; });
+          await removeDoc('series', sId);
+          renderRoute();
+          showToast('시리즈가 삭제되었습니다.');
+        } else if (action === 'approve-postcard') {
+          var p = state.postcards.find(function (x) { return x.id === target.dataset.id; });
+          if (p) { p.approved = true; await saveDoc('postcards', p); renderRoute(); showToast('엽서를 승인했습니다.'); }
+        } else if (action === 'delete-postcard') {
+          var pcId = target.dataset.id;
+          state.postcards = state.postcards.filter(function (x) { return x.id !== pcId; });
+          await removeDoc('postcards', pcId);
+          renderRoute();
+        } else if (action === 'toggle-watch') {
+          var w = state.watchlist.find(function (x) { return x.id === target.dataset.id; });
+          if (w) { w.status = w.status === 'done' ? 'planned' : 'done'; await saveDoc('watchlist', w); renderRoute(); }
+        } else if (action === 'delete-watch') {
+          var wId = target.dataset.id;
+          state.watchlist = state.watchlist.filter(function (x) { return x.id !== wId; });
+          await removeDoc('watchlist', wId);
+          renderRoute();
+        } else if (action === 'add-quote-inline') {
+          var rq = state.reviews.find(function (x) { return x.id === target.dataset.id; });
+          if (!rq) return;
+          openModal(
+            '<h3 class="font-serif-body text-lg font-bold mb-4">밑줄 문장 추가</h3>' +
+            '<form id="inline-q-form" class="space-y-3 text-xs">' +
+              '<textarea name="text" required rows="3" placeholder="인상 깊었던 문장 (시는 줄바꿈 가능)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700"></textarea>' +
+              '<input name="source" placeholder="출처 (예: 「선잠」 중, 송서래)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" />' +
+              '<label class="flex items-center gap-2"><input type="checkbox" name="spoiler" /> 스포일러 블러 처리</label>' +
+              '<div class="flex justify-end gap-2"><button type="button" data-action="close-modal" class="px-3 py-2 rounded-lg bg-stone-200 dark:bg-stone-800">취소</button><button type="submit" class="px-4 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900">추가</button></div>' +
+            '</form>'
+          );
+          document.getElementById('inline-q-form').addEventListener('submit', async function (ev) {
+            ev.preventDefault();
+            var fd = new FormData(ev.target);
+            rq.quotes = rq.quotes || [];
+            rq.quotes.push({ text: String(fd.get('text') || '').trim(), source: String(fd.get('source') || '').trim(), spoiler: !!fd.get('spoiler'), custom: true });
+            await saveDoc('reviews', rq);
+            closeModal();
+            renderRoute();
+          });
+        } else if (action === 'add-rewatch-inline') {
+          var rw = state.reviews.find(function (x) { return x.id === target.dataset.id; });
+          if (!rw) return;
+          openModal(
+            '<h3 class="font-serif-body text-lg font-bold mb-4">재감상 · 재독 기록 추가</h3>' +
+            '<form id="inline-rw-form" class="space-y-3 text-xs">' +
+              '<div class="grid grid-cols-2 gap-2">' +
+                '<input name="date" type="date" required value="' + new Date().toISOString().slice(0, 10) + '" class="px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" />' +
+                '<input name="rating" type="number" step="0.5" min="0.5" max="5" value="' + rw.rating + '" class="px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700" />' +
+              '</div>' +
+              '<textarea name="note" required rows="3" placeholder="다시 보고 느낀 점" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700"></textarea>' +
+              '<div class="flex justify-end gap-2"><button type="button" data-action="close-modal" class="px-3 py-2 rounded-lg bg-stone-200 dark:bg-stone-800">취소</button><button type="submit" class="px-4 py-2 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900">추가</button></div>' +
+            '</form>'
+          );
+          document.getElementById('inline-rw-form').addEventListener('submit', async function (ev) {
+            ev.preventDefault();
+            var fd = new FormData(ev.target);
+            rw.rewatchLogs = rw.rewatchLogs || [];
+            rw.rewatchLogs.push({ date: String(fd.get('date') || ''), rating: Number(fd.get('rating') || 4.5), note: String(fd.get('note') || '').trim() });
+            await saveDoc('reviews', rw);
+            closeModal();
+            renderRoute();
+          });
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openSearchModal();
+        } else if (e.key === 'Escape') {
+          closeModal();
+        }
+      });
+
+      window.addEventListener('hashchange', renderRoute);
+
+      // =========================================================================
+      // 10. GUARANTEED IMMEDIATE BOOTSTRAP
+      // =========================================================================
+      function boot() {
+        try {
+          if (localStorage.getItem('recode_dark') === '1') {
+            document.documentElement.classList.add('dark');
+            var icon = document.getElementById('dark-icon');
+            if (icon) icon.textContent = '☀️';
+          }
+        } catch (e) {}
+        loadLocalCache();
+        renderRoute();
+        hydrateFilmPosters();
+        initOptionalFirebase();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
